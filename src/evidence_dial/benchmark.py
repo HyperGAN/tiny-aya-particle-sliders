@@ -18,6 +18,15 @@ def file_sha(path):
     return h.hexdigest()
 
 
+def particle_arm(adapter_sha256, strength):
+    return f'particle-raw-{adapter_sha256}-strength-{strength:g}'
+
+
+def require_prediction_arm(predictions, arm):
+    if not predictions or any(row.get('arm') != arm for row in predictions):
+        raise ValueError(f'Saved prediction arm differs from the measured adapter and strength: {arm}')
+
+
 def particle(artifact: Path, rows_path: Path, out: Path, strength: float, gpu: int):
     from .guard_scope import admit
     admit(artifact.parent,checkpoint=artifact.parent/'FULL-000128.pt')
@@ -26,7 +35,7 @@ def particle(artifact: Path, rows_path: Path, out: Path, strength: float, gpu: i
     from .resources import Resources
     rows=read_jsonl(rows_path)
     sha=file_sha(artifact)
-    arm=f'particle-raw-{sha}-strength-{strength:g}'
+    arm=particle_arm(sha, strength)
     tag=os.environ.get('EVIDENCE_DIAL_RESOURCE_ATTEMPT','')
     if tag and any(c not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_' for c in tag):
         raise ValueError('Invalid resource-attempt tag')
@@ -78,10 +87,18 @@ def select(data: Path, baseline: Path, candidates: list[dict], out: Path, *, fai
     if {(c['g_rate'],c['strength']) for c in nominal}!=expected or len(nominal)!=len(expected):
         raise ValueError('Every surviving declared rate needs strength1 and2; failures stay separately unmeasured')
     extra=[c for c in candidates if c['strength'] not in [1,2]]
+    nominal_runs = {(c['g_rate'], Path(c['run']).resolve()) for c in nominal}
+    if len(nominal_runs) != len(declared - failed_rates - stopped_rates):
+        raise ValueError('Both nominal strengths must measure the same run for each rate')
+    if any((c['g_rate'], Path(c['run']).resolve()) not in nominal_runs for c in extra):
+        raise ValueError('Fallbacks require an eligible nominal rate and its measured run')
+    if len({(c['g_rate'], c['strength']) for c in extra}) != len(extra):
+        raise ValueError('Duplicate fallback strength for the same rate')
     declaration=json.loads(fallback.read_text()) if fallback else None
-    if extra and (not declaration or not declaration.get('declared_before_generation')):
+    if extra and (not declaration or declaration.get('declared_before_generation') is not True):
         raise ValueError('Fallback strengths must be explicitly declared before generation')
     off=read_jsonl(baseline/'predictions.jsonl')
+    require_prediction_arm(off, 'off')
     if len(off)!=128:
         raise ValueError('Complete frozen OFF development pairs required')
     stopped_results=[]
@@ -110,10 +127,12 @@ def select(data: Path, baseline: Path, candidates: list[dict], out: Path, *, fai
         if state['latest_checkpoint']['sha256'] != file_sha(run_path/'FULL-000128.pt'):
             raise ValueError('Selected FULL128 itself needs a qualified passing check')
         on=read_jsonl(Path(candidate['predictions'])/'predictions.jsonl')
+        adapter_sha256 = file_sha(run_path / 'NATIVE-000128.pt')
+        require_prediction_arm(on, particle_arm(adapter_sha256, candidate['strength']))
         estimate=paired(rows,on,off)
         if not estimate['complete']:
             raise ValueError('Missing development pairs are unmeasured')
-        results.append({**candidate,**estimate,'diagnostics':diagnostics(rows,on),'eligible_for_promotion':True})
+        results.append({**candidate,**estimate,'adapter_sha256':adapter_sha256,'diagnostics':diagnostics(rows,on),'eligible_for_promotion':True})
     for candidate in extra:
         base=[r for r in results if r['g_rate']==candidate['g_rate'] and r['strength'] in [1,2]]
         if not all(r['effect_gain']<=0 for r in base):
