@@ -3,6 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
+pytest.importorskip("particle_slider_merging")
+
 from evidence_dial import behavior_inference_v5 as inference
 from evidence_dial.merge import behavior
 
