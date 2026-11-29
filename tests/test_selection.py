@@ -16,6 +16,7 @@ def fixture(tmp_path):
     candidates=[]
     for rate in [.004,.001]:
         run=tmp_path/str(rate);run.mkdir()
+        write_json(run/'session.json', {'backend':'tiny-aya-evidence-dial', 'options':{'g_lr':rate}})
         (run/'FULL-000128.pt').write_bytes(b'fixture')
         write_json(run/f'candidate-guard-{version}.json',{'status':'pass','latest_checkpoint':{'sha256':file_sha(run/'FULL-000128.pt')}})
         native=run/'NATIVE-000128.pt'
@@ -47,7 +48,8 @@ def test_known_failed_candidate_never_promotes(tmp_path):
         select(data,off,candidates,tmp_path/'selection.json',failed=failed)
 
 
-def test_uncertain_guard_retains_measured_effect_and_numerical_ties(tmp_path):
+@pytest.mark.parametrize('swap', [False, True])
+def test_uncertain_guard_retains_measured_effect_and_numerical_ties(tmp_path, swap):
     data,off,candidates,failed=fixture(tmp_path)
     uncertain=[c for c in candidates if c['g_rate']==.004]
     run=Path(uncertain[0]['run']);guard=run/'guard.json';write_json(guard,{'status':'failed'})
@@ -58,7 +60,13 @@ def test_uncertain_guard_retains_measured_effect_and_numerical_ties(tmp_path):
     stopped=[{'g_rate':.004,'run':str(run),'evidence':str(evidence),
               'measurements':[{k:c[k] for k in ['strength','predictions']} for c in uncertain]}]
     out=tmp_path/'selection.json'
-    ties=select(data,off,[c for c in candidates if c['g_rate']==.001],out,failed=failed,stopped=stopped)
+    eligible = [c for c in candidates if c['g_rate'] == .001]
+    if swap:
+        stopped[0]['measurements'][0]['predictions'] = eligible[0]['predictions']
+        with pytest.raises(ValueError, match='prediction arm'):
+            select(data, off, eligible, out, failed=failed, stopped=stopped)
+        return
+    ties=select(data,off,eligible,out,failed=failed,stopped=stopped)
     saved=json.loads(out.read_text())
     assert len(ties)==2 and len(saved['all_numerical_best_ties'])==4
     assert saved['unmeasured_guard_cohorts'][0]['guard_status']=='unmeasured'
@@ -141,3 +149,20 @@ def test_declared_fallback_selects_after_both_nominal_effects_are_nonpositive(tm
     candidates.append({**candidates[0], 'strength': .5, 'predictions': str(predictions)})
     ties = select(data, off, candidates, tmp_path/'selection.json', failed=failed, fallback=fallback)
     assert [(c['g_rate'], c['strength'], c['effect_gain']) for c in ties] == [(.004, .5, 1.)]
+
+
+
+@pytest.mark.parametrize('change', ['run', 'adapter'])
+def test_rate_aliases_cannot_enter_the_leaderboard(tmp_path, change):
+    data, off, candidates, failed = fixture(tmp_path)
+    if change == 'run':
+        for candidate in candidates[2:]:
+            candidate['run'] = candidates[0]['run']
+        error = 'frozen training session'
+    else:
+        first = Path(candidates[0]['run'])/'NATIVE-000128.pt'
+        second = Path(candidates[-1]['run'])/'NATIVE-000128.pt'
+        second.write_bytes(first.read_bytes())
+        error = 'distinct measured adapters'
+    with pytest.raises(ValueError, match=error):
+        select(data, off, candidates, tmp_path/'selection.json', failed=failed)

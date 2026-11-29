@@ -97,6 +97,14 @@ def select(data: Path, baseline: Path, candidates: list[dict], out: Path, *, fai
     declaration=json.loads(fallback.read_text()) if fallback else None
     if extra and (not declaration or declaration.get('declared_before_generation') is not True):
         raise ValueError('Fallback strengths must be explicitly declared before generation')
+    adapters = {}
+    for rate, run in nominal_runs | {(r['g_rate'], Path(r['run']).resolve()) for r in stopped_records}:
+        session = json.loads((run / 'session.json').read_text())
+        if session['backend'] != 'tiny-aya-evidence-dial' or session['options']['g_lr'] != rate:
+            raise ValueError('Declared learning rate differs from the frozen training session')
+        adapters[rate] = file_sha(run / 'NATIVE-000128.pt')
+    if len(set(adapters.values())) != len(adapters):
+        raise ValueError('Distinct learning-rate cohorts require distinct measured adapters')
     off=read_jsonl(baseline/'predictions.jsonl')
     require_prediction_arm(off, 'off')
     if len(off)!=128:
@@ -105,10 +113,12 @@ def select(data: Path, baseline: Path, candidates: list[dict], out: Path, *, fai
     for item in stopped_records:
         for measurement in item['measurements']:
             on=read_jsonl(Path(measurement['predictions'])/'predictions.jsonl')
+            adapter_sha256 = adapters[item['g_rate']]
+            require_prediction_arm(on, particle_arm(adapter_sha256, measurement['strength']))
             estimate=paired(rows,on,off)
             if not estimate['complete']:raise ValueError('Missing retained development effects are unmeasured')
             stopped_results.append({'g_rate':item['g_rate'],'run':item['run'],'step':128,**measurement,
-                **estimate,'diagnostics':diagnostics(rows,on),'guard_status':'unmeasured','eligible_for_promotion':False})
+                **estimate,'adapter_sha256':adapter_sha256,'diagnostics':diagnostics(rows,on),'guard_status':'unmeasured','eligible_for_promotion':False})
     results=[]
     for candidate in candidates:
         run_path=Path(candidate['run'])
@@ -127,7 +137,7 @@ def select(data: Path, baseline: Path, candidates: list[dict], out: Path, *, fai
         if state['latest_checkpoint']['sha256'] != file_sha(run_path/'FULL-000128.pt'):
             raise ValueError('Selected FULL128 itself needs a qualified passing check')
         on=read_jsonl(Path(candidate['predictions'])/'predictions.jsonl')
-        adapter_sha256 = file_sha(run_path / 'NATIVE-000128.pt')
+        adapter_sha256 = adapters[candidate['g_rate']]
         require_prediction_arm(on, particle_arm(adapter_sha256, candidate['strength']))
         estimate=paired(rows,on,off)
         if not estimate['complete']:
