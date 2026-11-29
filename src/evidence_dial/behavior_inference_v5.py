@@ -75,14 +75,19 @@ def open_behavior_inference(artifact, *, resource, expected_sha256=None):
     sha = _sha256(path)
     if expected_sha256 is not None and sha != expected_sha256:
         raise ValueError('Behavior artifact SHA-256 differs from the expected raw artifact')
-    packet = read_inference(path)
-    if _sha256(path) != sha:
-        raise ValueError('Behavior artifact changed while it was being read')
-    if packet['selection'] != 'raw' or packet['specification']['configuration'].get('ema_decay') is not None:
-        raise ValueError('Raw weights with weight EMA disabled are required')
-    # Pass the already validated packet, so model loading uses those exact
-    # tensors rather than reading a potentially changed path again.
-    with open_inference(packet, backend=inference_backend(), operation='response') as inference:
+    if path.suffix == ".safetensors":
+        from .merge import behavior
+        session = behavior.open_inference(path, operation="response")
+    else:
+        packet = read_inference(path)
+        if _sha256(path) != sha:
+            raise ValueError('Behavior artifact changed while it was being read')
+        if packet['selection'] != 'raw' or packet['specification']['configuration'].get('ema_decay') is not None:
+            raise ValueError('Raw weights with weight EMA disabled are required')
+        session = open_inference(packet, backend=inference_backend(), operation='response')
+    with session as inference:
+        if path.suffix == ".safetensors" and inference.manifest["sha256"] != sha:
+            raise ValueError('Behavior artifact changed while it was being read')
         native = inference.binding.response.__self__
         owner = BehaviorInference(native, tokenizer(), inference.capabilities, resource, sha)
         try:

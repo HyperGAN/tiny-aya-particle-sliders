@@ -274,3 +274,31 @@ first cached decode. The reverse schedule gave 61 correct answers. Both
 scheduled arms passed the separate output-integrity check. Pass these gains
 as `options={"step_gains": [0.5, 1.5] + [1.0] * 62}` when reproducing this
 RAW256 grounding profile. [Comparison and checkpoint identity](artifacts/evidence/grounding-raw256-strength-schedule.json)
+
+### Merge native Evidence Dial adapters
+
+Install the shared merge package and this product in the native environment.
+
+```sh
+pip install 'particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging'
+pip install -e '.[merge]'
+```
+
+Give the merge command the backend recorded in each
+RAW export. The released complete-answer protocol uses the following command.
+
+```sh
+particle-slider merge --model tiny-aya-behavior-promptfix-fullanswer-h1024-v4 --slider first/adapter-native.pt 1 --slider second/adapter-native.pt -0.5 --out behavior.safetensors
+```
+
+Pass `behavior.safetensors` to `open_behavior_inference` as shown for the
+released adapter. Each source contributes independently at its signed weight
+and the outer strength scales their sum. The program also supports the base,
+curated and length-normalized Evidence Dial inference backends under their
+respective native model IDs. The token-scheduled text-vibe runtime uses the
+separate `tiny-aya` provider.
+
+The published complete-answer checkpoint records the original 0.14.2
+training factory. Install its [merge-capable historical runtime](https://github.com/HyperGAN/tiny-aya-particle-sliders/tree/8059b811f8b60a3779a863b6fd9acb815cb03732)
+for that artifact. Run `particle-slider-merge` with the same arguments in
+that environment.
