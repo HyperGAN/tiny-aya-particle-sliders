@@ -288,6 +288,7 @@ Evaluate1 before2 for each completed rate. A fallback strength is allowed only
 under the plan's declared conditions and must be written before its outputs
 are generated. `benchmark.select` requires complete nominal arms or persistent
 qualified failures, preserves effect ties and refuses an existing selection.
+Selection checks the adapter SHA-256 and strength on each saved development reply. A fallback uses the same eligible run as its two nominal strengths. Holdout verifies the adapter bytes against the frozen selection or, for older selections, their saved prediction records.
 Freeze selection before calling `evidence-dial evaluate --selection ...` on
 holdout. All strict scoring lives in the frozen `protocol.py`; teacher-response
 SSE in `diagnose.py` is diagnostic only.

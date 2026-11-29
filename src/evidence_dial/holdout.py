@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 from .io import read_jsonl, write_json
-from .benchmark import file_sha
+from .benchmark import file_sha, particle_arm, require_prediction_arm
 
 
 def evaluate(selection: Path, data: Path, out: Path, arm: str, gpu: int, *,
@@ -15,16 +15,29 @@ def evaluate(selection: Path, data: Path, out: Path, arm: str, gpu: int, *,
     rows=read_jsonl(data)
     if not rows or any(r['split']!='holdout' for r in rows):
         raise ValueError('Only the frozen holdout is permitted here')
+    if arm == 'particle' and (adapter is None or not adapter.is_file()):
+        raise ValueError('A particle adapter file is required')
+    adapter_sha256 = None
+    if adapter is not None:
+        weights = adapter if adapter.is_file() else adapter / 'adapter_model.safetensors'
+        adapter_sha256 = file_sha(weights)
     if arm=='particle':
         eligible=[r for r in frozen['selected_ties'] if Path(r['run']).resolve()==adapter.parent.resolve()]
         if not eligible or strength not in {1.,2.,*(float(r['strength']) for r in eligible)}:
             raise ValueError('Holdout can report nominal strengths of the dev-selected rate plus frozen selected fallbacks')
+        for candidate in eligible:
+            if 'adapter_sha256' in candidate:
+                if candidate['adapter_sha256'] != adapter_sha256:
+                    raise ValueError('Holdout adapter differs from the development selection')
+            else:
+                # Older frozen selections retain the exact native digest in every prediction arm.
+                measured = read_jsonl(Path(candidate['predictions']) / 'predictions.jsonl')
+                require_prediction_arm(measured, particle_arm(adapter_sha256, candidate['strength']))
         from .guard_scope import admit
         admit(adapter.parent,checkpoint=adapter.parent/'FULL-000128.pt')
     out.mkdir(parents=True,exist_ok=True)
     receipt={'selection_sha256':file_sha(selection),'input_sha256':file_sha(data),
-             'arm':arm,'adapter_sha256':file_sha(adapter) if adapter and adapter.is_file() else
-                       file_sha(adapter/'adapter_model.safetensors') if adapter else None,
+             'arm':arm,'adapter_sha256':adapter_sha256,
              'strength':strength if arm=='particle' else None}
     path=out/'frozen-inputs.json'
     if path.exists() and json.loads(path.read_text())!=receipt:
