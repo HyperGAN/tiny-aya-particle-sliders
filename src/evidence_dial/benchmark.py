@@ -27,6 +27,33 @@ def require_prediction_arm(predictions, arm):
         raise ValueError(f'Saved prediction arm differs from the measured adapter and strength: {arm}')
 
 
+def measured_adapter(run, rate):
+    import torch
+    from particle_sliders.engine import _hash
+    from particle_sliders.inference import read_inference
+    from particle_sliders.lifecycle import read_packet
+
+    session = json.loads((run / 'session.json').read_text())
+    if session['backend'] != 'tiny-aya-evidence-dial' or session['options']['g_lr'] != rate:
+        raise ValueError('Declared learning rate differs from the frozen training session')
+    full = read_packet(run / 'FULL-000128.pt')
+    native = run / 'NATIVE-000128.pt'
+    packet = read_inference(native)
+    manifest = full['manifest']
+    state = full['payload']['game']
+    origin = packet['origin']
+    if (manifest['config'] != session or origin['cohort'] != session['cohort']
+            or origin['training_manifest_sha256'] != _hash(manifest)
+            or not origin['completed_steps'] == state['completed_steps'] == 128):
+        raise ValueError('Native adapter origin differs from the measured FULL128 and session')
+    raw = state['network']
+    if (raw.keys() != packet['network'].keys()
+            or any(value.dtype != raw[k].dtype or not torch.equal(value, raw[k])
+                   for k, value in packet['network'].items())):
+        raise ValueError('Native adapter tensors differ from the measured FULL128')
+    return file_sha(native)
+
+
 def particle(artifact: Path, rows_path: Path, out: Path, strength: float, gpu: int):
     from .guard_scope import admit
     admit(artifact.parent,checkpoint=artifact.parent/'FULL-000128.pt')
@@ -99,12 +126,7 @@ def select(data: Path, baseline: Path, candidates: list[dict], out: Path, *, fai
         raise ValueError('Fallback strengths must be explicitly declared before generation')
     adapters = {}
     for rate, run in nominal_runs | {(r['g_rate'], Path(r['run']).resolve()) for r in stopped_records}:
-        session = json.loads((run / 'session.json').read_text())
-        if session['backend'] != 'tiny-aya-evidence-dial' or session['options']['g_lr'] != rate:
-            raise ValueError('Declared learning rate differs from the frozen training session')
-        adapters[rate] = file_sha(run / 'NATIVE-000128.pt')
-    if len(set(adapters.values())) != len(adapters):
-        raise ValueError('Distinct learning-rate cohorts require distinct measured adapters')
+        adapters[rate] = measured_adapter(run, rate)
     off=read_jsonl(baseline/'predictions.jsonl')
     require_prediction_arm(off, 'off')
     if len(off)!=128:

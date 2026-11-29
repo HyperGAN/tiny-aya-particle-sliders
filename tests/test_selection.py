@@ -5,6 +5,34 @@ from evidence_dial.benchmark import select, file_sha
 from evidence_dial.io import write_json, write_jsonl
 
 
+def write_checkpoints(run, rate):
+    from dataclasses import asdict
+    import torch
+    from particle_sliders.engine import _hash
+    from particle_sliders.inference import IDENTITY_V1, INFERENCE_V2
+    from particle_sliders.lifecycle import Capabilities
+    from particle_sliders.response import TRAINING
+
+    session = {'backend':'tiny-aya-evidence-dial', 'cohort':run.name, 'options':{'g_lr':rate}}
+    write_json(run/'session.json', session)
+    manifest = {'config':session}
+    network = {'weights.0':torch.tensor([rate])}
+    state = {'completed_steps':128, 'network':network}
+    full = {'schema':TRAINING, 'manifest':manifest, 'payload':{'game':state}}
+    full['sha256'] = _hash(full)
+    torch.save(full, run/'FULL-000128.pt')
+    identity = {'schema':IDENTITY_V1, 'model':{}, 'protocol':'cpu-test',
+                'architectures':{}, 'sources':{}, 'network_schema':{}}
+    spec = {'backend':session['backend'], 'configuration':{}, 'identity':identity, 'response':True,
+            'factory_sources':dict.fromkeys(['prepare','validate','preflight']),
+            'capabilities':asdict(Capabilities('routed_particle_gan', False))}
+    packet = {'schema':INFERENCE_V2, 'specification':spec, 'origin':{'cohort':run.name,
+              'training_manifest_sha256':_hash(manifest), 'completed_steps':128,
+              'generator_arm':'routed_particle_gan', 'pg_version':'0.11.1'}, 'selection':'raw', 'network':network}
+    packet['sha256'] = _hash(packet)
+    torch.save(packet, run/'NATIVE-000128.pt')
+
+
 def fixture(tmp_path):
     data=tmp_path/'data';data.mkdir()
     rows=[{'id':str(i),'family':str(i//4),'case_type':'answerable'} for i in range(128)]
@@ -16,11 +44,9 @@ def fixture(tmp_path):
     candidates=[]
     for rate in [.004,.001]:
         run=tmp_path/str(rate);run.mkdir()
-        write_json(run/'session.json', {'backend':'tiny-aya-evidence-dial', 'options':{'g_lr':rate}})
-        (run/'FULL-000128.pt').write_bytes(b'fixture')
+        write_checkpoints(run, rate)
         write_json(run/f'candidate-guard-{version}.json',{'status':'pass','latest_checkpoint':{'sha256':file_sha(run/'FULL-000128.pt')}})
         native=run/'NATIVE-000128.pt'
-        native.write_bytes(f'adapter {rate}'.encode())
         for strength in [1,2]:
             out=run/str(strength);out.mkdir()
             arm=f'particle-raw-{file_sha(native)}-strength-{strength:g}'
@@ -152,7 +178,7 @@ def test_declared_fallback_selects_after_both_nominal_effects_are_nonpositive(tm
 
 
 
-@pytest.mark.parametrize('change', ['run', 'adapter'])
+@pytest.mark.parametrize('change', ['run', 'adapter', 'swapped'])
 def test_rate_aliases_cannot_enter_the_leaderboard(tmp_path, change):
     data, off, candidates, failed = fixture(tmp_path)
     if change == 'run':
@@ -162,7 +188,24 @@ def test_rate_aliases_cannot_enter_the_leaderboard(tmp_path, change):
     else:
         first = Path(candidates[0]['run'])/'NATIVE-000128.pt'
         second = Path(candidates[-1]['run'])/'NATIVE-000128.pt'
-        second.write_bytes(first.read_bytes())
-        error = 'distinct measured adapters'
+        first_bytes = first.read_bytes()
+        if change == 'swapped':
+            first.write_bytes(second.read_bytes())
+        second.write_bytes(first_bytes)
+        error = 'adapter origin'
     with pytest.raises(ValueError, match=error):
+        select(data, off, candidates, tmp_path/'selection.json', failed=failed)
+
+
+def test_native_packet_with_matching_origin_must_contain_full_raw_weights(tmp_path):
+    import torch
+    from particle_sliders.engine import _hash
+    data, off, candidates, failed = fixture(tmp_path)
+    native = Path(candidates[0]['run'])/'NATIVE-000128.pt'
+    packet = torch.load(native, map_location='cpu', weights_only=True)
+    packet['network']['weights.0'].add_(1)
+    packet.pop('sha256')
+    packet['sha256'] = _hash(packet)
+    torch.save(packet, native)
+    with pytest.raises(ValueError, match='adapter tensors'):
         select(data, off, candidates, tmp_path/'selection.json', failed=failed)
