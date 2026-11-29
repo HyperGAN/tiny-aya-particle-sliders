@@ -113,6 +113,12 @@ class Portable:
         self._inference_lock = RLock()
         path = Path(directory)
         if path.is_file():
+            from safetensors import safe_open
+            with safe_open(str(path), framework="pt", device="cpu") as header:
+                metadata = header.metadata() or {}
+            if metadata.get("format") == FORMAT:
+                self._load([(path, 1.)], device)
+                return
             from .portable_merge import MODEL_ID
             from particle_slider_merging.union import open_union
             digest = file_sha(path)

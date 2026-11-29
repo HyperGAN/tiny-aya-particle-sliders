@@ -6,8 +6,10 @@ import pytest
 import torch
 from safetensors.torch import save_file
 
+pytest.importorskip("particle_slider_merging")
+
 from evidence_dial import portable_merge
-from evidence_dial.portable import FORMAT, MODEL, REVISION
+from evidence_dial.portable import FORMAT, MODEL, REVISION, Portable
 from particle_sliders.reference import RoutedMLP
 from particle_sliders.routed_projection import TinyParticleProjection
 from particle_slider_merging.task import merge
@@ -71,3 +73,12 @@ def test_portable_reader_accepts_shared_core_render_options(monkeypatch):
     assert record == {"path": "sample.safetensors", "device": "cpu"}
     with pytest.raises(ValueError, match="text rendering"):
         portable_merge.open_inference("sample.safetensors", operation="response")
+
+
+def test_original_single_file_opens_in_the_same_reader(tmp_path, monkeypatch):
+    path = tmp_path / "particle_adapter.safetensors"
+    save_file({"particles": torch.ones(1)}, str(path), metadata={"format": FORMAT})
+    opened = []
+    monkeypatch.setattr(Portable, "_load", lambda self, sources, device: opened.append((sources, device)))
+    Portable(path, device="cpu")
+    assert opened == [([(path, 1.)], "cpu")]
