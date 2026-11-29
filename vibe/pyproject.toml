@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Train and sample Tiny Aya Global text vibes with ParticleGAN 0.12.0"
 requires-python = ">=3.11"
 dependencies = [
-    "particle-sliders-vibe[text] @ git+https://github.com/HyperGAN/particle-sliders.git@0268a29166e228b40b353c3bd8284c9ae1e658dd#subdirectory=packages/particle-sliders-vibe",
+    "particle-sliders-vibe[text] @ git+https://github.com/HyperGAN/particle-sliders.git@5e52fd8ebd018e362e22f1b12b5284d1afa35fac#subdirectory=packages/particle-sliders-vibe",
 ]
 
 [project.scripts]

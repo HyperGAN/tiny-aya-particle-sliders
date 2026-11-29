@@ -2,7 +2,7 @@
 
 ## Train a text vibe with ParticleGAN 0.12.0
 
-Describe the style in one phrase to train a slider for Tiny Aya Global. The native CUDA worker uses Anima's rank-eight routed attention branches, 128 × 4 particle bank, and stock ParticleGAN 0.12.0 EMPF update on frozen text responses. The default run qualifies at least 16 teaching contexts, trains for 448 updates, and calibrates strength on finished replies. The exported slider includes its selected token-strength schedule.
+Describe the style in one phrase to train a slider for Tiny Aya Global. The native CUDA worker uses Anima's rank-eight routed attention branches, 128 × 4 particle bank, and stock ParticleGAN 0.12.0 EMPF update on frozen text responses. The default run qualifies at least 16 teaching contexts, trains for 448 updates, and calibrates strength on finished replies. The trainer keeps distinct teaching tasks separate from ranking and confirmation. Export requires intact replies and positive measured gain on both panels, then token-for-token replay with the selected strength and schedule.
 
 From this checkout, install the text runtime in its own environment. Set `CUDA_VISIBLE_DEVICES` to one GPU UUID, `NANOGPT_API_KEY` for the Jev reader during training, and `MODEL_SNAPSHOT` to the local snapshot directory ending in `af89d219b53ed9b13b8a4645f9c8028973510324`.
 
@@ -13,9 +13,9 @@ python3.12 -m venv .venv-text
 .venv-text/bin/tiny-aya-vibe --snapshot "$MODEL_SNAPSHOT" --adapter ./rhyming/slider.safetensors --prompt "Welcome a friend to a library."
 ```
 
-Omit `--adapter` to generate with the base model. The run directory contains the teacher verdicts, RAW checkpoints, strength comparisons, and held-out replies. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/0268a29166e228b40b353c3bd8284c9ae1e658dd/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
+Omit `--adapter` to generate with the base model. The run directory contains the teacher verdicts, RAW checkpoints, strength comparisons, and held-out replies. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/5e52fd8ebd018e362e22f1b12b5284d1afa35fac/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
 
-In a rhyme qualification on four held-out prompts, strength 1.5 with the early-token schedule raised mean rhyme score by 0.593 on a 0–1 scale.
+In the earlier rhyme qualification on four held-out prompts, strength 1.5 with the early-token schedule raised mean rhyme score by 0.593 on a 0–1 scale.
 
 ## Prior studies and releases
 
