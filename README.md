@@ -302,3 +302,20 @@ The published complete-answer checkpoint records the original 0.14.2
 training factory. Install its [merge-capable historical runtime](https://github.com/HyperGAN/tiny-aya-particle-sliders/tree/8059b811f8b60a3779a863b6fd9acb815cb03732)
 for that artifact. Run `particle-slider-merge` with the same arguments in
 that environment.
+
+The grounding adapter distributed as `particle_adapter.safetensors` alongside
+`particle_adapter.json` uses `tiny-aya-portable`. Keep each file beside its
+original manifest when building the merge. Both manifests and the signed
+source weights travel inside the output.
+
+```sh
+particle-slider-merge --model tiny-aya-portable --slider grounding/particle_adapter.safetensors 1 --slider curated/particle_adapter.safetensors -0.5 --out grounded.safetensors
+```
+
+```python
+from evidence_dial.portable import Portable
+
+with Portable("grounded.safetensors") as slider:
+    answer = slider.generate("Daisy keeps the spare key on a blue hook.",
+                             "Where is the spare key?", strength=1.0)
+```

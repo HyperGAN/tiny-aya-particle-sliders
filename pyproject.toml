@@ -14,6 +14,7 @@ merge = ["particle-slider-merging>=0.2,<0.3"]
 training = ["peft==0.18.0", "trl==0.25.1", "datasets==4.4.1", "accelerate==1.12.0", "pyarrow==21.0.0", "fsspec==2025.9.0", "dill==0.4.0", "multiprocess==0.70.18"]
 
 [project.entry-points."particle_sliders.merge_backends"]
+tiny-aya-portable = "evidence_dial.portable_merge:merge"
 tiny-aya-behavior-promptfix-fullanswer-h1024-v4 = "evidence_dial.merge:behavior"
 tiny-aya-evidence-dial = "evidence_dial.merge:base"
 tiny-aya-evidence-dial-curated-v1 = "evidence_dial.merge:curated"

@@ -70,56 +70,100 @@ def export(full: Path, native: Path, out: Path, *, guard: Path):
         'qualification':'Distribution tensors equal committed FULL/RAW v2 exactly. Native generation equivalence is recorded separately.'})
 
 
+def read_adapter_config(weights):
+    from particle_sliders.routed_projection import TinyParticleProjection
+    from particle_sliders.reference import RoutedMLP
+
+    weights = Path(weights)
+    if (weights.parent / 'candidate-failed.json').exists():
+        raise ValueError('Retained failed candidate cannot run inference')
+    config = json.loads((weights.parent / 'particle_adapter.json').read_text())
+    if (config['format'], config['base_model'], config['base_revision'],
+            config['weights_kind'], config['ema_decay']) != (FORMAT, MODEL, REVISION, 'raw', None):
+        raise ValueError('Unknown adapter/base identity or averaged weights refused')
+    if (config['projection_source_sha256'] != file_sha(inspect.getsourcefile(TinyParticleProjection))
+            or config['router_source_sha256'] != file_sha(inspect.getsourcefile(RoutedMLP))):
+        raise ValueError('Portable native projection or routing source differs from the export')
+    if config['weights_sha256'] != file_sha(weights):
+        raise ValueError('Portable adapter SHA-256 differs from its manifest')
+    return config
+
+
+def load_adapter_values(weights, config, *, device='cpu'):
+    import torch
+    from safetensors.torch import load_file
+
+    values = load_file(str(weights), device=device)
+    schema = config['tensor_schema']
+    if set(values) != set(config['keys']) or set(values) != set(schema):
+        raise ValueError('Portable tensor names differ from the manifest')
+    for name, value in values.items():
+        if (schema[name] != {'shape': list(value.shape), 'dtype': 'float32'}
+                or value.dtype != torch.float32 or not torch.isfinite(value).all()):
+            raise ValueError(f'Invalid portable tensor {name}')
+    return values
+
+
 class Portable:
+    _remove_union = None
+
     def __init__(self, directory, *, device='cuda:0'):
-        import torch
-        from safetensors.torch import load_file
-        from transformers import AutoTokenizer, AutoModelForCausalLM
-        from particle_sliders.routed_projection import TinyParticleProjection
-        from particle_sliders.reference import RoutedMLP
-        from .binding import Slider
+        from huggingface_hub import snapshot_download
+
         self._inference_lock = RLock()
+        path = Path(directory)
+        if path.is_file():
+            from .portable_merge import MODEL_ID
+            from particle_slider_merging.union import open_union
+            digest = file_sha(path)
+            with open_union(path, model=MODEL_ID) as sources:
+                self._load(sources, device)
+            if file_sha(path) != digest:
+                self.close()
+                raise ValueError("Portable merge changed while it was being loaded")
+            self.config = dict(self.config, weights_sha256=digest)
+        else:
+            root = path if path.is_dir() else Path(snapshot_download(
+                str(directory), allow_patterns=['particle_adapter.json', 'particle_adapter.safetensors']))
+            self._load([(root / 'particle_adapter.safetensors', 1.)], device)
+
+    def _load(self, sources, device):
+        import torch
+        from transformers import AutoTokenizer, AutoModelForCausalLM
+        from huggingface_hub import snapshot_download
+        from .binding import Slider
+
         if str(device).startswith('cuda'):
             gpu_device=torch.device(device)
             torch.cuda.set_per_process_memory_fraction(22*1024**3/torch.cuda.get_device_properties(gpu_device).total_memory,gpu_device)
-        if Path(directory).is_dir():
-            root=Path(directory)
-        else:
-            from huggingface_hub import snapshot_download
-            root=Path(snapshot_download(str(directory),allow_patterns=['particle_adapter.json','particle_adapter.safetensors']))
-        if (root/'candidate-failed.json').exists():
-            raise ValueError('Retained failed candidate cannot run inference')
-        config=json.loads((root/'particle_adapter.json').read_text())
-        if (config['format'],config['base_model'],config['base_revision'],config['weights_kind'],config['ema_decay'])!=(FORMAT,MODEL,REVISION,'raw',None):
-            raise ValueError('Unknown adapter/base identity or averaged weights refused')
-        if importlib.metadata.version('transformers')!='4.57.6':
+        weights, _ = sources[0]
+        config = read_adapter_config(weights)
+        if importlib.metadata.version('transformers') != '4.57.6':
             raise ValueError('Use the pinned native Cohere2 Transformers4.57.6 implementation')
-        assert config['projection_source_sha256']==file_sha(inspect.getsourcefile(TinyParticleProjection))
-        assert config['router_source_sha256']==file_sha(inspect.getsourcefile(RoutedMLP))
-        assert config['weights_sha256']==file_sha(root/'particle_adapter.safetensors')
-        from huggingface_hub import snapshot_download
-        base=snapshot_download(MODEL,revision=REVISION,
+        base = snapshot_download(MODEL, revision=REVISION,
             allow_patterns=['*.json','*.safetensors','*.jinja','*.model','*.txt'])
-        self.tokenizer=AutoTokenizer.from_pretrained(base)
-        self.model=AutoModelForCausalLM.from_pretrained(base,
-            torch_dtype=torch.bfloat16,attn_implementation='sdpa').to(device).eval().requires_grad_(False)
-        self.slider=Slider(self.model)
+        self.tokenizer = AutoTokenizer.from_pretrained(base)
+        self.model = AutoModelForCausalLM.from_pretrained(base,
+            torch_dtype=torch.bfloat16, attn_implementation='sdpa').to(device).eval().requires_grad_(False)
+        self.slider = Slider(self.model)
         try:
-            values=load_file(str(root/'particle_adapter.safetensors'),device=device)
-            parameters=dict(self.slider.named_parameters())
-            assert set(values)==set(config['keys'])==set(parameters)
-            for name,value in values.items():
-                assert list(value.shape)==config['tensor_schema'][name]['shape'] and value.dtype==torch.float32
-                assert torch.isfinite(value).all()
+            values = load_adapter_values(weights, config, device=device)
+            parameters = dict(self.slider.named_parameters())
+            if set(parameters) != set(values):
+                raise ValueError("Portable tensor names differ from the native slider")
             with torch.no_grad():
-                for name,value in values.items():parameters[name].copy_(value)
+                for name, parameter in parameters.items():
+                    if parameter.shape != values[name].shape or parameter.dtype != values[name].dtype:
+                        raise ValueError(f"Portable tensor {name} differs from the native layer")
+                    parameter.copy_(values[name])
+            if len(sources) > 1:
+                from .portable_merge import install_union
+                self._remove_union = install_union(self.slider, sources, config)
             self.slider.eval().requires_grad_(False)
-            for name,value in self.slider.named_parameters():
-                assert torch.equal(value,values[name])
         except BaseException:
-            self.slider.close()
+            self.close()
             raise
-        self.config=config
+        self.config = config
 
     def generate(self, context, question, *, strength=None, options=None, step_gains=None, adaptive=None):
         import torch
@@ -168,8 +212,16 @@ class Portable:
             result['adaptive_steering'] = adaptive_receipt
         return result
 
+    def render(self, *, context, question, strength=1., seed=0, images=None, output_type=None, **native):
+        if images is not None or output_type not in (None, 'text'):
+            raise ValueError("Portable grounding inference produces native text")
+        return self.generate(context, question, strength=strength, **native)
+
     def close(self):
         with self._inference_lock:
+            if self._remove_union is not None:
+                self._remove_union()
+                self._remove_union = None
             self.slider.close()
 
     def __enter__(self):return self
