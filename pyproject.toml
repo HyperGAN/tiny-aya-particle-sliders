@@ -10,7 +10,14 @@ requires-python = ">=3.11"
 dependencies = ["transformers==4.57.6", "torch>=2.6,<3", "huggingface-hub>=0.35,<1", "curatorkit==0.1.21", "auditkit==1.1.6", "safetensors>=0.7,<1", "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@b1f780decc516808cfd3019d5e5b674457161f86#subdirectory=packages/particle-sliders-core"]
 
 [project.optional-dependencies]
+merge = ["particle-slider-merging>=0.2,<0.3"]
 training = ["peft==0.18.0", "trl==0.25.1", "datasets==4.4.1", "accelerate==1.12.0", "pyarrow==21.0.0", "fsspec==2025.9.0", "dill==0.4.0", "multiprocess==0.70.18"]
+
+[project.entry-points."particle_sliders.merge_backends"]
+tiny-aya-behavior-promptfix-fullanswer-h1024-v4 = "evidence_dial.merge:behavior"
+tiny-aya-evidence-dial = "evidence_dial.merge:base"
+tiny-aya-evidence-dial-curated-v1 = "evidence_dial.merge:curated"
+tiny-aya-evidence-dial-lengthnorm-diagnostic-v1 = "evidence_dial.merge:normalized"
 
 [project.scripts]
 evidence-dial = "evidence_dial.cli:main"
