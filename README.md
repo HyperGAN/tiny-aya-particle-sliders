@@ -374,3 +374,26 @@ weights and states retain **CC-BY-NC-4.0**; upstream code licenses remain in for
 The offline demo contract can be checked with `node demo/check-render-contract.js`.
 It checks all 384 saved responses and direct question links without a browser,
 network request, model generation or new judge call; it is not visual QA.
+
+### Merge native Evidence Dial adapters
+
+Install the shared merge package and this product in the native environment.
+
+```sh
+pip install 'particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging'
+pip install -e '.[merge]'
+```
+
+Give the merge command the backend recorded in each
+RAW export. The released complete-answer protocol uses the following command.
+
+```sh
+particle-slider-merge --model tiny-aya-behavior-promptfix-fullanswer-h1024-v4 --slider first/adapter-native.pt 1 --slider second/adapter-native.pt -0.5 --out behavior.safetensors
+```
+
+Pass `behavior.safetensors` to `open_behavior_inference` as shown for the
+released adapter. Each source contributes independently at its signed weight
+and the outer strength scales their sum. The program also supports the base,
+curated and length-normalized Evidence Dial inference backends under their
+respective native model IDs. The token-scheduled text-vibe runtime uses the
+separate `tiny-aya` provider.
