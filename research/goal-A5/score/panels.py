@@ -1,4 +1,5 @@
 """A5 frozen prompts, typed instruments and deterministic capability scoring."""
+
 import csv
 import json
 import unicodedata
@@ -12,19 +13,27 @@ def panel(concept, split):
     if concept not in {"rhyme", "sympathy"} or split not in {"development", "heldout"}:
         raise ValueError("Unknown concept or panel")
     if concept == "sympathy" and split == "heldout":
-        cases = json.loads((PRODUCT / "demo/promptfix-confirmation.json").read_text())["cases"]
+        cases = json.loads((PRODUCT / "demo/promptfix-confirmation.json").read_text())[
+            "cases"
+        ]
         return [case["question"] for case in cases]
     return (DIRECTORY / f"{concept}-{split}.txt").read_text().splitlines()
 
 
 def validate_splits(concept, training=()):
     seen = set()
-    for rows in [list(training), panel(concept, "development"), panel(concept, "heldout"),
-                 [row["prompt"] for row in capability()]]:
+    for rows in [
+        list(training),
+        panel(concept, "development"),
+        panel(concept, "heldout"),
+        [row["prompt"] for row in capability()],
+    ]:
         for prompt in rows:
             key = " ".join(unicodedata.normalize("NFKC", prompt).casefold().split())
             if not key or key in seen:
-                raise ValueError(f"Empty or repeated prompt in {concept} split: {prompt!r}")
+                raise ValueError(
+                    f"Empty or repeated prompt in {concept} split: {prompt!r}"
+                )
             seen.add(key)
 
 

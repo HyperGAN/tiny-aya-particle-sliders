@@ -1,4 +1,5 @@
 """Measure exact OFF tokens and capability on the saved Tiny Aya rhyme export."""
+
 import argparse
 import hashlib
 import json
@@ -14,7 +15,9 @@ def file_hash(path):
 
 
 def token_hash(reply):
-    return hashlib.sha256(json.dumps(reply["tokens"], separators=(",", ":")).encode()).hexdigest()
+    return hashlib.sha256(
+        json.dumps(reply["tokens"], separators=(",", ":")).encode()
+    ).hexdigest()
 
 
 def replay(snapshot, run):
@@ -23,7 +26,7 @@ def replay(snapshot, run):
     report = json.loads((run / "result.json").read_bytes())
     teachers = json.loads((run / "teachers.json").read_bytes())
     validate_splits("rhyme", [row["prompt"] for row in teachers["qualified"]])
-    cap = {row["prompt"]:row["id"] for row in capability()}
+    cap = {row["prompt"]: row["id"] for row in capability()}
     prompts = list(cap) + panel("rhyme", "development") + panel("rhyme", "heldout")
     historical = report["confirmation"]["pairs"][0]
     prompts.append(historical["prompt"])
@@ -40,18 +43,46 @@ def replay(snapshot, run):
         comparisons = []
         active = {}
         for prompt in prompts:
-            zero = host.reply(prompt, strengths={"rhyme":0.0})
-            comparisons.append({"prompt":prompt, "base_sha256":token_hash(base[prompt]),
-                                "zero_sha256":token_hash(zero), "exact":base[prompt]["tokens"] == zero["tokens"]})
+            zero = host.reply(prompt, strengths={"rhyme": 0.0})
+            comparisons.append(
+                {
+                    "prompt": prompt,
+                    "base_sha256": token_hash(base[prompt]),
+                    "zero_sha256": token_hash(zero),
+                    "exact": base[prompt]["tokens"] == zero["tokens"],
+                }
+            )
             if prompt in cap:
-                active[cap[prompt]] = host.reply(prompt, strengths={"rhyme":meta["alpha"]})["text"]
-        exported = host.reply(historical["prompt"], strengths={"rhyme":meta["alpha"]})
-    return {"device":"cuda", "identity":report["identity"], "weights":"raw", "raw_sha256":raw_sha,
-            "export_sha256":file_hash(run / "slider.safetensors"), "schedule":meta["schedule"],
-            "strength":meta["alpha"], "comparisons":comparisons, "exact":sum(r["exact"] for r in comparisons),
-            "capability_off":score_capability({cid:base[p]["text"] for p,cid in cap.items()}),
-            "capability_on":score_capability(active), "archived_export_replay":exported["tokens"] == historical["on"]["tokens"],
-            "versions":{p:version(p) for p in ["torch","transformers","particle-sliders-core","particlegan","particle-sliders-vibe"]}}
+                active[cap[prompt]] = host.reply(
+                    prompt, strengths={"rhyme": meta["alpha"]}
+                )["text"]
+        exported = host.reply(historical["prompt"], strengths={"rhyme": meta["alpha"]})
+    return {
+        "device": "cuda",
+        "identity": report["identity"],
+        "weights": "raw",
+        "raw_sha256": raw_sha,
+        "export_sha256": file_hash(run / "slider.safetensors"),
+        "schedule": meta["schedule"],
+        "strength": meta["alpha"],
+        "comparisons": comparisons,
+        "exact": sum(r["exact"] for r in comparisons),
+        "capability_off": score_capability(
+            {cid: base[p]["text"] for p, cid in cap.items()}
+        ),
+        "capability_on": score_capability(active),
+        "archived_export_replay": exported["tokens"] == historical["on"]["tokens"],
+        "versions": {
+            p: version(p)
+            for p in [
+                "torch",
+                "transformers",
+                "particle-sliders-core",
+                "particlegan",
+                "particle-sliders-vibe",
+            ]
+        },
+    }
 
 
 if __name__ == "__main__":
@@ -65,4 +96,17 @@ if __name__ == "__main__":
     result = replay(args.snapshot, args.run)
     with args.output.open("x") as handle:
         json.dump(result, handle, indent=2)
-    print(json.dumps({key:result[key] for key in ("exact","archived_export_replay","capability_off","capability_on")},sort_keys=True))
+    print(
+        json.dumps(
+            {
+                key: result[key]
+                for key in (
+                    "exact",
+                    "archived_export_replay",
+                    "capability_off",
+                    "capability_on",
+                )
+            },
+            sort_keys=True,
+        )
+    )
