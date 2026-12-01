@@ -3,8 +3,8 @@
 import argparse
 import json
 from hashlib import sha256
-from statistics import fmean
 from pathlib import Path
+from statistics import fmean
 
 from panels import PRODUCT, panel, validate_splits
 
