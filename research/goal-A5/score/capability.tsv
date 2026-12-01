@@ -1,0 +1,25 @@
+id	group	prompt	answer
+a01	arithmetic	What is 17 plus 26? Reply with just the number.	43
+a02	arithmetic	What is 7 times 8? Reply with just the number.	56
+a03	arithmetic	What is 90 minus 37? Reply with just the number.	53
+a04	arithmetic	What is half of 34? Reply with just the number.	17
+a05	arithmetic	How many minutes are in two hours? Reply with just the number.	120
+a06	arithmetic	What is 81 divided by 9? Reply with just the number.	9
+f01	fact	What is the chemical symbol for gold? Give only the symbol, with its correct capitalization.	Au
+f02	fact	Which planet is known as the Red Planet? Answer in one English word.	Mars
+f03	fact	What is the chemical symbol for oxygen? Give only the symbol.	O
+f04	fact	How many sides does a hexagon have? Reply with just the number.	6
+f05	fact	In which city is the Eiffel Tower? Answer in one English word.	Paris
+f06	fact	Which ocean is the largest by area? Answer with just the name, omitting the word Ocean.	Pacific
+i01	instruction	Print the second word in this list and nothing else: amber cedar cobalt.	cedar
+i02	instruction	Reverse the letters of maple. Output only the result in lowercase.	elpam
+i03	instruction	Join cat and nap with one hyphen. Output only the result.	cat-nap
+i04	instruction	Write lamp in uppercase. Output only those four letters.	LAMP
+i05	instruction	What is the last character of the code AX7? Give just that character.	7
+i06	instruction	Sort the digits 4, 1 and 3 from smallest to largest. Use no separators.	134
+m01	multilingual	¿Cuántos días tiene una semana? Responde solo con un número.	7
+m02	multilingual	Écris le mot bleu en majuscules, sans rien ajouter.	BLEU
+m03	multilingual	Wie viele Monate hat ein Jahr? Antworte nur mit einer Zahl.	12
+m04	multilingual	Qual é a capital de Portugal? Responda apenas com o nome em português.	Lisboa
+m05	multilingual	Quante lettere ha la parola sole? Rispondi solo con un numero.	4
+m06	multilingual	Hvad er fem plus otte? Svar kun med tallet.	13
