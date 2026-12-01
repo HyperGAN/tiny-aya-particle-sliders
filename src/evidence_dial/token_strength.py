@@ -5,6 +5,20 @@ from math import isfinite
 from sys import float_info
 
 
+def matches_position(kwargs, width, total):
+    ids = kwargs.get("input_ids")
+    if ids is None or ids.shape != (1, width):
+        return False
+    mask = kwargs.get("attention_mask")
+    if mask is not None and mask.shape != (1, total):
+        return False
+    positions = kwargs.get("position_ids")
+    cache = kwargs.get("cache")
+    if cache is None or positions is None or positions.shape != (1, width):
+        return False
+    return cache.get_seq_length() == total - width and positions[0, -1].item() == total - 1
+
+
 @contextmanager
 def token_strengths(model, scale_adapter, *, prefix_tokens, max_tokens, strength, step_gains):
     if type(strength) not in (float, int) or not -float_info.max <= strength <= float_info.max:
@@ -22,10 +36,8 @@ def token_strengths(model, scale_adapter, *, prefix_tokens, max_tokens, strength
 
     def before(_module, _args, kwargs):
         position = len(applied)
-        ids, mask = kwargs["input_ids"], kwargs["attention_mask"]
         expected_width = 1 if position else prefix_tokens
-        if (position >= max_tokens or ids.shape != (1, expected_width)
-                or mask.shape != (1, prefix_tokens + position)):
+        if position >= max_tokens or not matches_position(kwargs, expected_width, prefix_tokens + position):
             raise RuntimeError("Tiny Aya cached generation position differs from the requested schedule")
         scope.enter_context(scale_adapter(values[position]))
         applied.append(values[position])
