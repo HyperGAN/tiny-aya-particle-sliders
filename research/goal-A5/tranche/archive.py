@@ -6,7 +6,7 @@ import sqlite3
 import tarfile
 from pathlib import Path
 
-from native import file_hash
+from native import SOURCE, file_hash
 from particle_sliders_vibe import canonical
 
 
@@ -28,6 +28,14 @@ def pack(root, destination, frozen=False):
         selected.update(
             [root / "frozen/teachers.json", root / "frozen/frozen-targets.pt"]
         )
+    members = {str(p.relative_to(root)): p for p in selected}
+    if frozen:
+        history = [
+            SOURCE / "fit-checks.json",
+            SOURCE / "result.json",
+            *sorted((SOURCE / "readings").glob("*.json")),
+        ]
+        members.update({f"history/{p.relative_to(SOURCE)}": p for p in history})
     with sqlite3.connect(f"file:{root}/billing.sqlite?mode=ro", uri=True) as db:
         db.row_factory = sqlite3.Row
         ledger = [dict(r) for r in db.execute("select * from attempts order by id")]
@@ -41,22 +49,22 @@ def pack(root, destination, frozen=False):
             info.size = len(blob)
             tar.addfile(info, io.BytesIO(blob))
 
-        for p in sorted(selected):
-            add_bytes(str(p.relative_to(root)), p.read_bytes())
+        for name, path in sorted(members.items()):
+            add_bytes(name, path.read_bytes())
         add_bytes("billing-rows.json", (canonical(ledger) + "\n").encode())
         add_bytes(
             "files.json",
             (
                 canonical(
-                    {str(p.relative_to(root)): file_hash(p) for p in sorted(selected)}
+                    {name: file_hash(path) for name, path in sorted(members.items())}
                 )
                 + "\n"
             ).encode(),
         )
     with tarfile.open(destination, "r:xz") as check:
-        assert len(check.getmembers()) == len(selected) + 2
+        assert len(check.getmembers()) == len(members) + 2
     return {
-        "files": len(selected) + 2,
+        "files": len(members) + 2,
         "attempts": len(ledger),
         "sha256": file_hash(destination),
         "bytes": destination.stat().st_size,

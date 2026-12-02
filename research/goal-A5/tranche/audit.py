@@ -241,6 +241,48 @@ def audit_seed(root, seed, scores):
     return result
 
 
+def check_quarters(root, scores):
+    public = (root / "billing-rows.json").is_file()
+    history = root / "history" if public else SOURCE
+    questions = {k: v for k, v in QUESTIONS.items() if k != "off_task"}
+    records = {}
+    for seed in (1, 2, 3):
+        path = (
+            history / "fit-checks.json"
+            if seed == 1
+            else root / f"seed-{seed}/fit-checks.json"
+        )
+        if not path.exists():
+            continue
+        verified = []
+        for row in read_json(path):
+            if "score" not in row:
+                continue
+            key = decision_key(row["prompt"], row["reply"], questions)
+            measured = scores.get(key)
+            if measured is None:
+                for file in sorted((history / "readings").glob(f"{key}*.json")):
+                    entry = read_json(file)
+                    assert (
+                        digest(entry["binding"]) == key
+                        and digest(entry["body"]) == entry["body_sha256"]
+                    )
+                    if entry["status"] == 200 and entry["body"]["model"] == JEV:
+                        measured = answers(entry["body"], questions)
+                        if measured is not None:
+                            break
+            assert measured is not None and row["score"] == measured
+            verified.append(
+                {
+                    "updates": row["updates"],
+                    "broken": measured["broken"],
+                    "effect": measured["effect"],
+                }
+            )
+        records[str(seed)] = verified
+    return records
+
+
 def audit(root, complete):
     billing, scores = account(root)
     controls = read_json(root / "dev-controls.json")
@@ -251,6 +293,7 @@ def audit(root, complete):
         assert controls[prompt] == dev[prompt]["reply"]
         assert scores_for(scores, prompt, controls[prompt]) == dev[prompt]["score"]
     result = {
+        "fit_quarters": check_quarters(root, scores),
         "billing": billing,
         "seeds": [],
         "development_off": {
