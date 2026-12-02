@@ -42,6 +42,8 @@ Seed 1 completed 18 constant-strength probes, 14 early-token probes and 22 late-
 
 Seed 2 completed 18 constant, 16 early-token and 18 late-token probes. The respective best development gains were +0.59265625 at 1.40234375, +0.629375 at 1.25, and +0.42421875 at 2.09375. It reserved the early-token schedule at 1.25 at 07:40:43 UTC, before the first new seed-2 confirmation reading at 07:44:32 UTC. [Seed 2 reservation and all three search traces](paid-rhyme-evidence/development-seed-2.json)
 
+Seed 3 completed 18 constant, 16 early-token and 18 late-token probes. The best gains were +0.618125 at 1.71875, +0.63375 at 1.34375 and +0.51578125 at 2.1640625, respectively. Its reservation fixed the early-token schedule at 1.34375 at 08:51:33 UTC, before held-out judging. [Seed 3 reservation and all three search traces](paid-rhyme-evidence/development-seed-3.json)
+
 ## Seed 1 held-out result
 
 Seed 1 failed the integrity requirement at its reserved setting. Across all 32 matched prompts, mean rhyme effect rose from 0.00515625 with the slider off to 0.1396875 at half strength and 0.60765625 at the selected strength. All half-strength replies passed. At the selected strength, the loose-button reply repeated “A rhyme or a rhyme” and the ripe-peach reply repeated the same description. Jev assigned them broken-response probabilities of 0.69 and 0.54, respectively, above the 0.50 threshold. The measured gains were +0.13453125 and +0.6025. The development reservation remains the basis for this result.
