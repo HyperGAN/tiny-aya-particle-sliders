@@ -10,7 +10,7 @@ from native import file_hash
 from particle_sliders_vibe import canonical
 
 
-def pack(root, destination):
+def pack(root, destination, frozen=False):
     selected = set()
     for pat in (
         "attempts/*.json",
@@ -24,6 +24,10 @@ def pack(root, destination):
         selected.update(root.glob(pat))
     # Historical teaching rows have their original native hash and are only needed once.
     selected = {p for p in selected if p.name != "teachers.json"}
+    if frozen:
+        selected.update(
+            [root / "frozen/teachers.json", root / "frozen/frozen-targets.pt"]
+        )
     with sqlite3.connect(f"file:{root}/billing.sqlite?mode=ro", uri=True) as db:
         db.row_factory = sqlite3.Row
         ledger = [dict(r) for r in db.execute("select * from attempts order by id")]
@@ -63,5 +67,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
     p.add_argument("destination", type=Path)
+    p.add_argument(
+        "--frozen",
+        action="store_true",
+        help="Include the shared teaching JSON and native target tensors once",
+    )
     args = p.parse_args()
-    print(pack(args.root, args.destination))
+    print(pack(args.root, args.destination, args.frozen))

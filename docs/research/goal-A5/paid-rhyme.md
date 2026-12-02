@@ -18,4 +18,6 @@ All 16 unadapted development replies passed the frozen integrity check. Their 16
 
 At that checkpoint, the shared ledger contained 17 successful attempts, zero retries, 9,503 billed-input tokens, a gross catalog value of $0.000399126, and $0 exact settled cost. The archive contains all 17 raw decision responses and their matching requests. [Billing audit](paid-rhyme-evidence/development-controls-audit.json) · [Native controls and decision receipts](paid-rhyme-evidence/development-controls.tar.xz)
 
+To verify the published snapshot independently, extract the archive and run `python research/goal-A5/tranche/audit.py EXTRACTED_DIRECTORY` in the pinned text environment. The audit verifies every public file digest, raw response, normalized score, request identity and cost reservation. An audit on the original run directory additionally checks the local RAW files.
+
 The four supplementary budget and calibration tests passed in the pinned text environment. The product’s default suite, in its separate Transformers 4.57.6 environment with its declared core `b1f780de`, passed 96 tests and skipped two. Training uses the distinct pinned Vibe environment.

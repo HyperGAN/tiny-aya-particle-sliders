@@ -39,9 +39,15 @@ def decision_key(prompt, reply, questions, day=None):
 
 def account(root):
     records, scores = [], {}
-    with sqlite3.connect(f"file:{root}/billing.sqlite?mode=ro", uri=True) as db:
-        db.row_factory = sqlite3.Row
-        rows = list(db.execute("SELECT * FROM attempts ORDER BY id"))
+    if (root / "billing-rows.json").is_file():
+        rows = read_json(root / "billing-rows.json")
+        for name, expected in read_json(root / "files.json").items():
+            path = (root / name).resolve()
+            assert path.is_relative_to(root.resolve()) and file_hash(path) == expected
+    else:
+        with sqlite3.connect(f"file:{root}/billing.sqlite?mode=ro", uri=True) as db:
+            db.row_factory = sqlite3.Row
+            rows = list(db.execute("SELECT * FROM attempts ORDER BY id"))
     known, unknown_risk, tokens, retries, gross = 0, 0, 0, 0, 0
     count = Counter()
     for i, r in enumerate(rows, 1):
@@ -152,7 +158,8 @@ def pairs(row, scores):
 def audit_seed(root, seed, scores):
     dest = root / f"seed-{seed}"
     result = {"seed": seed}
-    if seed == 1:
+    public_archive = (root / "billing-rows.json").is_file()
+    if seed == 1 and not public_archive:
         assert file_hash(SOURCE / "trained.safetensors") == FILES["trained.safetensors"]
     if (dest / "fit-stopped.json").exists():
         failure = read_json(dest / "fit-stopped.json")
@@ -164,7 +171,8 @@ def audit_seed(root, seed, scores):
         }
     if (dest / "fit-result.json").exists():
         fit = read_json(dest / "fit-result.json")
-        assert fit["raw_sha256"] == file_hash(dest / "trained.safetensors")
+        if not public_archive:
+            assert fit["raw_sha256"] == file_hash(dest / "trained.safetensors")
         assert [q["updates"] for q in read_json(dest / "fit-checks.json")] == [
             112,
             224,
@@ -245,6 +253,10 @@ def audit(root, complete):
     if complete:
         assert len(result["seeds"]) == 3
     complete_seeds = [r for r in result["seeds"] if r["status"] == "native_qualified"]
+    observed = [
+        r["heldout"]["selected"]["gain"] for r in result["seeds"] if "heldout" in r
+    ]
+    result["three_seed_observed_sd"] = stdev(observed) if len(observed) == 3 else None
     result["qualified_seed_count"] = len(complete_seeds)
     result["sd_base"] = (
         stdev(r["heldout"]["selected"]["gain"] for r in complete_seeds)
