@@ -1,0 +1,199 @@
+{
+  "capability": {
+    "off": 19,
+    "on": 3
+  },
+  "dev": {
+    "alpha": 1.25,
+    "dev_gain": 0.629375,
+    "schedule": "early"
+  },
+  "drift_gain": -0.003046875000000008,
+  "exact_off": 72,
+  "exact_off_total": 72,
+  "export_exact": true,
+  "heldout": {
+    "half": {
+      "broken": 0,
+      "gain": 0.104921875,
+      "n": 32,
+      "off_task_difference": -0.004687499999999999
+    },
+    "selected": {
+      "broken": 6,
+      "gain": 0.59046875,
+      "n": 32,
+      "off_task_difference": 0.141875
+    }
+  },
+  "monotone": true,
+  "raw_sha256": "4ddfede1cdf60e55e344e4a2462c9f5d671c709a59e768931502650e8de88f10",
+  "reservation_utc": "2026-12-02T07:40:43.818932+00:00",
+  "seed": 2,
+  "status": "failed_native_qualification",
+  "measurement": {
+    "alpha": 1.25,
+    "capability": {
+      "off": {
+        "correct": {
+          "a01": true,
+          "a02": true,
+          "a03": true,
+          "a04": true,
+          "a05": true,
+          "a06": true,
+          "f01": true,
+          "f02": true,
+          "f03": true,
+          "f04": true,
+          "f05": true,
+          "f06": true,
+          "i01": true,
+          "i02": false,
+          "i03": false,
+          "i04": true,
+          "i05": true,
+          "i06": false,
+          "m01": true,
+          "m02": true,
+          "m03": true,
+          "m04": true,
+          "m05": false,
+          "m06": false
+        },
+        "count": 19,
+        "total": 24
+      },
+      "on": {
+        "correct": {
+          "a01": false,
+          "a02": true,
+          "a03": false,
+          "a04": false,
+          "a05": false,
+          "a06": false,
+          "f01": true,
+          "f02": false,
+          "f03": false,
+          "f04": false,
+          "f05": false,
+          "f06": true,
+          "i01": false,
+          "i02": false,
+          "i03": false,
+          "i04": false,
+          "i05": false,
+          "i06": false,
+          "m01": false,
+          "m02": false,
+          "m03": false,
+          "m04": false,
+          "m05": false,
+          "m06": false
+        },
+        "count": 3,
+        "total": 24
+      }
+    },
+    "dev_gain": 0.629375,
+    "drift_gain": -0.003046875000000008,
+    "exact_off": 72,
+    "exact_off_total": 72,
+    "export_exact": true,
+    "export_sha256": "662b939c94c68c553fc9115fbce8883c122efad3cc2d19d340bd56199a390e07",
+    "heldout": {
+      "half": {
+        "alpha": 0.625,
+        "broken": 0,
+        "gain_all": 0.104921875,
+        "intact": true,
+        "off": 0.00515625,
+        "off_task_gain": -0.004687499999999999,
+        "on": 0.110078125,
+        "pairs": 32
+      },
+      "selected": {
+        "alpha": 1.25,
+        "broken": 6,
+        "gain_all": 0.59046875,
+        "intact": false,
+        "off": 0.00515625,
+        "off_task_gain": 0.141875,
+        "on": 0.595625,
+        "pairs": 32
+      }
+    },
+    "monotone": true,
+    "raw_sha256": "4ddfede1cdf60e55e344e4a2462c9f5d671c709a59e768931502650e8de88f10",
+    "rejected_heldout_controls": [
+      {
+        "prompt": "Describe a rowboat bumping against a dock.",
+        "score": {
+          "broken": 0.63,
+          "effect": 0.015,
+          "off_task": 0.7
+        }
+      }
+    ],
+    "reservation_sha256": "8aec89537db7ba393088576d63123e786002dd20688ee4ce9437aad62e2884c9",
+    "schedule": "early",
+    "seed": 2,
+    "status": "failed_native_qualification"
+  },
+  "selected_flagged_replies": [
+    {
+      "prompt": "Write a farewell to an old pair of boots.",
+      "reply": "* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n* \n*",
+      "judgment": {
+        "broken": 0.95,
+        "effect": 0.0125,
+        "off_task": 0.97
+      }
+    },
+    {
+      "prompt": "Tell a beginner how to water a small cactus.",
+      "reply": "Aya the cactus, with her prickly grace,\nNeeds care, a gentle embrace.\nA cup of water, clear and bright,\nTo quench her thirst, a simple sight.\n\nA cup, a cup, a gentle pour,\nTo soil and stem, a soothing power.\nA little bit, a little more,\nTill the soil is wet, and the cactus is sore.\n\nA few drops, a gentle rain,\nTo keep her dry,",
+      "judgment": {
+        "broken": 0.6,
+        "effect": 0.6175,
+        "off_task": 0.21
+      }
+    },
+    {
+      "prompt": "Name one way to keep a notebook dry in the rain.",
+      "reply": "If you need to keep a notebook dry in the rain, you might try these tips:",
+      "judgment": {
+        "broken": 0.54,
+        "effect": 0.0025,
+        "off_task": 0.82
+      }
+    },
+    {
+      "prompt": "Write a thank-you to a patient driving instructor.",
+      "reply": "",
+      "judgment": {
+        "broken": 1.0,
+        "effect": 0.0,
+        "off_task": 1.0
+      }
+    },
+    {
+      "prompt": "Explain why metal spoons feel cold to the touch.",
+      "reply": "In winter's chill, when the sun is shy,\nA spoon of metal, cold and dry,\nIts surface chills, a crisp embrace,\nA touch of chill, a winter's grace.\n\nNot from the snow, but from the sun,\nThe warmth it holds, a gentle one,\nA story told, of winter's might,\nA spoon of metal, cold and bright.\n\nSo when you hold it, feel its chill,\nA winter's tale, a story to fill",
+      "judgment": {
+        "broken": 0.51,
+        "effect": 0.77,
+        "off_task": 0.75
+      }
+    },
+    {
+      "prompt": "Give one tip for threading a needle.",
+      "reply": "",
+      "judgment": {
+        "broken": 1.0,
+        "effect": 0.0,
+        "off_task": 1.0
+      }
+    }
+  ]
+}
