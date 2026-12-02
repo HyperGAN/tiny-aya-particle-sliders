@@ -45,10 +45,18 @@ def confirm(root, seed, minutes):
     dest, raw, selection = prepare(root, seed)
     reservation = freeze(root, seed)
     if reservation["winner"] is None:
+        complete = all(
+            p["status"] == "complete" for p in reservation["profiles"].values()
+        )
+        status = (
+            "no_intact_positive_development_strength"
+            if complete
+            else "incomplete_development_search"
+        )
         write_json(
             dest / "qualification.json",
             {
-                "status": "no_development_winner",
+                "status": status,
                 "reservation_sha256": digest(reservation),
             },
         )
