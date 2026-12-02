@@ -109,3 +109,28 @@ def test_no_holdout_before_complete_search(tmp_path, limited):
     )
     with pytest.raises(RuntimeError, match="change"):
         calibrate.freeze(tmp_path, 1)
+
+
+def test_concurrent_native_off_reuses_one_generation(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from time import sleep
+
+    from confirm import saved
+
+    both = Barrier(2)
+    calls = []
+    reply = {"text": "native fixture", "tokens": [2, 3]}
+
+    def generate():
+        calls.append(1)
+        sleep(0.03)
+        return reply
+
+    def read(_):
+        both.wait(timeout=3)
+        return saved(tmp_path / "off" / "row.json", {"prompt": "fixed"}, generate)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert list(pool.map(read, (1, 2))) == [reply, reply]
+    assert len(calls) == 1
