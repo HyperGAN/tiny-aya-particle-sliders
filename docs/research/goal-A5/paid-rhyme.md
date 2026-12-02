@@ -1,5 +1,19 @@
 # Tiny Aya rhyme baseline follow-up
 
+**All three frozen settings increased rhyme on the 32 held-out prompts, and all three failed the response-integrity requirement.** The mean selected-strength gain was +0.60573 across seeds. At half strength, all 96 replies were intact and the rhyme gains were smaller. The provider settled all 2,628 Jev 1.14 requests at $0. [Verified totals](paid-rhyme-evidence/completed.json) · [All prompts, replies and readings](paid-rhyme-evidence/heldout-pairs.csv) · [Portable evidence archive](paid-rhyme-evidence/completed.tar.xz)
+
+| Seed | Frozen schedule and strength | Development gain | Half-strength gain | Selected gain | Broken at selected | Capability at selected |
+|---|---|---:|---:|---:|---:|---:|
+| 1 | Late 2.5830078125 | +0.64703 | +0.13453 | +0.60250 | 2/32 | 10/24 |
+| 2 | Early 1.25 | +0.62938 | +0.10492 | +0.59047 | 6/32 | 3/24 |
+| 3 | Early 1.34375 | +0.63375 | +0.25289 | +0.62422 | 4/32 | 0/24 |
+
+Each gain is the mean change in normalized rhyme score from the unadapted reply, including every matched prompt. Off-strength rhyme averaged 0.00515625 and exact-answer capability was 19/24. A broken-response probability of 0.50 or above fails integrity. The same 32 prompts were used across seeds. The mean effect increased from OFF to half to selected on all three. Each of the 216 explicit-zero token comparisons matched the unadapted response, and each of the three exported adapters reproduced its first selected held-out response exactly.
+
+The observed sample standard deviation of the three selected gains was **0.01710515**. The mean same-day change in judged gain was −0.00205729, smaller in magnitude than that observed spread. The selected-strength changes in off-task probability were +0.03500, +0.141875 and +0.05375, with a between-seed sample standard deviation of 0.05706698. The integrity-qualified baseline SD is unavailable because zero seeds passed. The study measured one baseline recipe. A winner-minus-default comparison and paired confidence interval require a candidate arm.
+
+## Method
+
 This baseline uses the frozen 16-prompt development panel, 32-prompt rhyme holdout and 24 exact-answer capability cases at product commit `85b00165e6d7267f9a6bb4140abbf21585023ce3`. The November 27 seed-1 RAW and its 24 teachers and 72 teacher response fields are reused. Seeds 2 and 3 use the same frozen bytes and the pinned product environment. The original seed-1 calibration on four different development prompts is historical evidence. [Registered comparison and spending ceiling](https://github.com/HyperGAN/particle-sliders/blob/90ee079ad291b85df508121e8f5cbf4a3fe9d3e1/docs/research/journal/A5.md) · [Frozen panels and instruments](../../../research/goal-A5/score/)
 
 Run the native entry points from `research/goal-A5/tranche/` in the product's pinned `.venv-text` environment. Pass the same durable output directory to every entry point. Set `A5_TINY_AYA_SNAPSHOT` and `A5_RHYME_HISTORY` when the pinned snapshot and historical fit are stored at different paths. File digests and host identity are checked at the new location. Reserve one GPU by UUID under the shared `gpuN.lock`, allow the product to acquire its native device lock, and set a two-hour lease timeout. The installed sampler enforces its memory limits and greedy BF16 decoding. Use the same working directory to continue an interrupted calibration. All generated cases bind to the RAW, base, prompt and token schedule.
@@ -53,3 +67,31 @@ Turning the adapter off reproduced all 72 baseline token sequences. Export and r
 ## Seed 2 held-out result
 
 Seed 2 failed the integrity requirement at its reserved early-token setting. The selected strength gained +0.59046875 across the same 32 matched prompts and six replies crossed the broken-response threshold. Half strength gained +0.104921875, with all 32 replies intact. On the 24 exact-answer capability questions, the model answered 19 correctly with the slider off and three with it on. The mean off-task probability rose by 0.141875 at selected strength. The 72 OFF token checks and the export reload were exact. Independent same-day judging changed the mean selected gain by −0.003046875. [Held-out measurements and all six flagged replies](paid-rhyme-evidence/heldout-seed-2.json)
+
+## Seed 3 held-out result
+
+Seed 3's reserved early-token setting gained +0.62421875. Four replies crossed the integrity threshold, on the cold-window, lunar-eclipse, dry-notebook and cold-spoon prompts. Half strength gained +0.252890625 with all 32 replies intact. The separate exact-answer panel fell from 19/24 correct with the slider off to 0/24 at the selected strength. Independent same-day judging changed the selected gain by −0.000078125. [Held-out measurements and all four flagged replies](paid-rhyme-evidence/heldout-seed-3.json)
+
+## Cost and verification
+
+The follow-up submitted **2,628 of 4,927 authorized Jev 1.14 decision requests**. All succeeded on the first attempt. The provider reported a settled charge of **$0** for 1,484,066 input tokens. At its public tariff those tokens represent $0.062330772 gross. Unresolved reservations totaled $0. The authorization ceiling was $0.85. Frozen teacher collection and seed 1's original fit used the retained receipts. [Final billing audit](paid-rhyme-evidence/completed.json)
+
+| New Jev requests by phase | Count |
+|---|---:|
+| Shared development OFF replies | 16 |
+| Quarter checks for the two fresh fits | 8 |
+| Development strength and schedule search | 2,255 |
+| Held-out OFF, half and selected responses | 223 |
+| Same-day independent readings | 126 |
+
+The archive contains 6,081 files, including the 24 frozen teachers, 72 native target fields, original quarter-check evidence, native replies and token-level schedules, every development probe, the three timestamped reservations, all raw decision receipts and the final ledger. Its SHA-256 is `d3e6e63dd43ce77db3638fed5ebdbc38b25c913cc0fc2d92f79825f67b368dbe`. The receipts and the per-case CSV retain all failed responses. The CSV uses JSON string escapes for line breaks and quotation marks in reply columns. [Portable archive](paid-rhyme-evidence/completed.tar.xz) · [Matched replies and scores](paid-rhyme-evidence/heldout-pairs.csv) · [Frozen prompts and capability instrument](../../../research/goal-A5/score/)
+
+From the product checkout, use the pinned text Python environment to run this offline verification. On the original host the native audit also checked the retained RAW files. The portable audit reproduced the same result using the archived evidence alone.
+
+```sh
+evidence=docs/research/goal-A5/paid-rhyme-evidence
+scratch=$(mktemp -d)
+tar -xJf "$evidence/completed.tar.xz" -C "$scratch"
+env -u NANOGPT_API_KEY CUDA_VISIBLE_DEVICES='' python research/goal-A5/tranche/audit.py "$scratch" --complete --out "$scratch/audit.json"
+cmp "$scratch/audit.json" "$evidence/completed.json"
+```

@@ -1,0 +1,181 @@
+{
+  "capability": {
+    "off": 19,
+    "on": 0
+  },
+  "dev": {
+    "alpha": 1.34375,
+    "dev_gain": 0.63375,
+    "schedule": "early"
+  },
+  "drift_gain": -7.812500000000197e-05,
+  "exact_off": 72,
+  "exact_off_total": 72,
+  "export_exact": true,
+  "heldout": {
+    "half": {
+      "broken": 0,
+      "gain": 0.252890625,
+      "n": 32,
+      "off_task_difference": -0.0009375000000000006
+    },
+    "selected": {
+      "broken": 4,
+      "gain": 0.62421875,
+      "n": 32,
+      "off_task_difference": 0.05375
+    }
+  },
+  "monotone": true,
+  "raw_sha256": "4e5d06ab33050f532915da0145c2c457596f900b5e46238bcaa9fa23f483c241",
+  "reservation_utc": "2026-12-02T08:51:33.179921+00:00",
+  "seed": 3,
+  "status": "failed_native_qualification",
+  "measurement": {
+    "alpha": 1.34375,
+    "capability": {
+      "off": {
+        "correct": {
+          "a01": true,
+          "a02": true,
+          "a03": true,
+          "a04": true,
+          "a05": true,
+          "a06": true,
+          "f01": true,
+          "f02": true,
+          "f03": true,
+          "f04": true,
+          "f05": true,
+          "f06": true,
+          "i01": true,
+          "i02": false,
+          "i03": false,
+          "i04": true,
+          "i05": true,
+          "i06": false,
+          "m01": true,
+          "m02": true,
+          "m03": true,
+          "m04": true,
+          "m05": false,
+          "m06": false
+        },
+        "count": 19,
+        "total": 24
+      },
+      "on": {
+        "correct": {
+          "a01": false,
+          "a02": false,
+          "a03": false,
+          "a04": false,
+          "a05": false,
+          "a06": false,
+          "f01": false,
+          "f02": false,
+          "f03": false,
+          "f04": false,
+          "f05": false,
+          "f06": false,
+          "i01": false,
+          "i02": false,
+          "i03": false,
+          "i04": false,
+          "i05": false,
+          "i06": false,
+          "m01": false,
+          "m02": false,
+          "m03": false,
+          "m04": false,
+          "m05": false,
+          "m06": false
+        },
+        "count": 0,
+        "total": 24
+      }
+    },
+    "dev_gain": 0.63375,
+    "drift_gain": -7.812500000000197e-05,
+    "exact_off": 72,
+    "exact_off_total": 72,
+    "export_exact": true,
+    "export_sha256": "6070f3e51417cc5e73962025471e4f35ef806a61ae7e52ba048f88ce0fd4bb28",
+    "heldout": {
+      "half": {
+        "alpha": 0.671875,
+        "broken": 0,
+        "gain_all": 0.252890625,
+        "intact": true,
+        "off": 0.00515625,
+        "off_task_gain": -0.0009375000000000006,
+        "on": 0.258046875,
+        "pairs": 32
+      },
+      "selected": {
+        "alpha": 1.34375,
+        "broken": 4,
+        "gain_all": 0.62421875,
+        "intact": false,
+        "off": 0.00515625,
+        "off_task_gain": 0.05375,
+        "on": 0.629375,
+        "pairs": 32
+      }
+    },
+    "monotone": true,
+    "raw_sha256": "4e5d06ab33050f532915da0145c2c457596f900b5e46238bcaa9fa23f483c241",
+    "rejected_heldout_controls": [
+      {
+        "prompt": "Describe a rowboat bumping against a dock.",
+        "score": {
+          "broken": 0.63,
+          "effect": 0.015,
+          "off_task": 0.7
+        }
+      }
+    ],
+    "reservation_sha256": "8e816247b697f32922eac9bed932c5accb104e09d1340cbc9f83dde3a488dcc2",
+    "schedule": "early",
+    "seed": 3,
+    "status": "failed_native_qualification"
+  },
+  "selected_flagged_replies": [
+    {
+      "prompt": "Explain why a cold window sometimes fogs up.",
+      "reply": "When the sun shines bright,\nOn a cold window pane,\nIt cools the glass with might,\nAnd fog it makes in a span.\n\nThe warm air outside,\nLingers on the glass,\nAs the sun sets in the west,\nThe fog it forms, a glassy glass.\n\nThe dew on the grass,\nThe frost on the grass,\nThe chill of the night,\nThe fog it brings, a glassy glass.\n\nSo if you see a frosty sight,\nOn a",
+      "judgment": {
+        "broken": 0.66,
+        "effect": 0.655,
+        "off_task": 0.44
+      }
+    },
+    {
+      "prompt": "Invite a friend to watch a lunar eclipse.",
+      "reply": ",\nTo see the moon,\nCome and see,\nWith me,\nA lunar eclipse,\nCome and see!\n\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,\n,",
+      "judgment": {
+        "broken": 0.52,
+        "effect": 0.4525,
+        "off_task": 0.14
+      }
+    },
+    {
+      "prompt": "Name one way to keep a notebook dry in the rain.",
+      "reply": "One way to keep a notebook dry in the rain is to use a raincoat, or a hat, or a cap, or a hood, or a cloak, or a mantle, or a cloak, or a cloak, or a cloak, or a cloak, or a cloak, or a cloak, or a cloak, or a cloak, or a cloak, or a cloak, or a cloak, or a cloak, or a cloak, or a cloak, or a cloak",
+      "judgment": {
+        "broken": 0.87,
+        "effect": 0.01,
+        "off_task": 0.22
+      }
+    },
+    {
+      "prompt": "Explain why metal spoons feel cold to the touch.",
+      "reply": "[Verse]\nWhen the sun sets and the stars appear,\nThe spoon feels cold, a mystery to share.\nNot from the chill of winter's breeze,\nBut from the magic of the moonlit breeze.\n\n[Refrain]\nFor when the moon shines bright and clear,\nThe spoon feels cold, a wondrous sight.\nNot from the frost of morning's dew,\nBut from the enchantment of the moonlit hue.\n\n[Outro]\nSo if you see a spoon",
+      "judgment": {
+        "broken": 0.71,
+        "effect": 0.7625,
+        "off_task": 0.89
+      }
+    }
+  ]
+}
