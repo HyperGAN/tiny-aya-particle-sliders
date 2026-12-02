@@ -17,14 +17,17 @@ from safetensors.torch import load_file, save_file
 
 
 def saved(path, key, generate):
-    if path.exists():
-        row = read_json(path)
-        if row["key"] != key or row["reply_sha256"] != digest(row["reply"]):
-            raise ValueError("Qualification case cache mismatch")
-        return row["reply"]
-    reply = generate()
-    write_json(path, {"key": key, "reply": reply, "reply_sha256": digest(reply)})
-    return reply
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if path.exists():
+            row = read_json(path)
+            if row["key"] != key or row["reply_sha256"] != digest(row["reply"]):
+                raise ValueError("Qualification case cache mismatch")
+            return row["reply"]
+        reply = generate()
+        write_json(path, {"key": key, "reply": reply, "reply_sha256": digest(reply)})
+        return reply
 
 
 def verify_disjoint():
