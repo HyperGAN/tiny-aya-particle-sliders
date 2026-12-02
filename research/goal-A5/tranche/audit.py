@@ -4,6 +4,7 @@ import argparse
 import json
 import sqlite3
 from collections import Counter
+from datetime import datetime
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 from statistics import fmean, stdev
@@ -59,6 +60,14 @@ def account(root):
             and item["key"] == r["key"]
             and item["status"] == r["status"]
         )
+        phase = r["phase"].split("/")
+        if len(phase) >= 2 and phase[1] in ("confirmation", "same-day"):
+            assert phase[0] in ("seed-1", "seed-2", "seed-3")
+            reserved = read_json(root / phase[0] / "confirmation-selection.json")
+            assert reserved["winner"] is not None
+            assert datetime.fromisoformat(
+                reserved["frozen_utc"]
+            ) <= datetime.fromisoformat(r["utc"])
         binding = item["binding"]
         assert (
             binding["model"] == JEV
@@ -190,6 +199,7 @@ def audit_seed(root, seed, scores):
         "rhyme", "development"
     )
     result["dev"] = res["winner"]
+    result["reservation_utc"] = res["frozen_utc"]
     for profile in PROFILES:
         record = res["profiles"][profile]
         for alpha, value in record["trace"]:
