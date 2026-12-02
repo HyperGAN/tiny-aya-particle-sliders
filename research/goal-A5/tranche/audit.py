@@ -243,7 +243,22 @@ def audit_seed(root, seed, scores):
 
 def audit(root, complete):
     billing, scores = account(root)
-    result = {"billing": billing, "seeds": []}
+    controls = read_json(root / "dev-controls.json")
+    dev = read_json(root / "dev-off-scores.json")
+    prompts = panel("rhyme", "development")
+    assert set(controls) == set(dev) == set(prompts)
+    for prompt in prompts:
+        assert controls[prompt] == dev[prompt]["reply"]
+        assert scores_for(scores, prompt, controls[prompt]) == dev[prompt]["score"]
+    result = {
+        "billing": billing,
+        "seeds": [],
+        "development_off": {
+            "prompts": len(prompts),
+            "intact": sum(dev[p]["score"]["broken"] < 0.5 for p in prompts),
+            "mean_effect": fmean(dev[p]["score"]["effect"] for p in prompts),
+        },
+    }
     for seed in (1, 2, 3):
         dest = root / f"seed-{seed}"
         if (dest / "qualification.json").exists() or (
