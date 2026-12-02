@@ -32,4 +32,6 @@ All three RAWs reached 448 updates on the same 1,024-step schedule with the same
 | 2 | Fresh fit on GPU 0 | `4ddfede1cdf60e55e344e4a2462c9f5d671c709a59e768931502650e8de88f10` | 0.02, 0.03, 0.02, 0.27 |
 | 3 | Fresh fit on GPU 1 | `4e5d06ab33050f532915da0145c2c457596f900b5e46238bcaa9fa23f483c241` | 0.02, 0.03, 0.10, 0.10 |
 
+Seed 1’s original result committed the frozen target digest. Its retained teacher JSON was hashed in the earlier A5 audit. The supplement verified that same teacher digest and bound both files in the shared-source manifest before seeds 2 and 3 started.
+
 Both fresh training processes exited successfully. The 34-request snapshot includes the 16 development controls, eight fresh quarter checks and the first ten calibration readings. Exact settled cost was $0, with zero retries. The 18,672 input tokens correspond to $0.000784224 at catalog rates. The archive includes the frozen teacher source, original judge receipts, and the contemporaneous native evidence. Development selection was still in progress at this snapshot. [Training audit](paid-rhyme-evidence/training-complete.json) · [Portable evidence](paid-rhyme-evidence/training-complete.tar.xz) · [Native environment](paid-rhyme-evidence/environment.json) · [Fit timing](paid-rhyme-evidence/training-timing.json)
