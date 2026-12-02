@@ -39,3 +39,9 @@ Both fresh training processes exited successfully. The 34-request snapshot inclu
 ## Development reservations
 
 Seed 1 completed 18 constant-strength probes, 14 early-token probes and 22 late-token probes on all 16 development prompts. The best mean matched gains within those schedules were +0.61078125 at 1.40625, +0.5646875 at 1.0625 and +0.64703125 at 2.5830078125. Its reservation fixed the late-token schedule at 2.5830078125 at 06:26:38 UTC on December 2, before its first held-out evaluation. [Seed 1 reservation and all three search traces](paid-rhyme-evidence/development-seed-1.json)
+
+## Seed 1 held-out result
+
+Seed 1 failed the integrity requirement at its reserved setting. Across all 32 matched prompts, mean rhyme effect rose from 0.00515625 with the slider off to 0.1396875 at half strength and 0.60765625 at the selected strength. All half-strength replies passed. At the selected strength, the loose-button reply repeated “A rhyme or a rhyme” and the ripe-peach reply repeated the same description. Jev assigned them broken-response probabilities of 0.69 and 0.54, respectively, above the 0.50 threshold. The measured gains were +0.13453125 and +0.6025. The development reservation remains the basis for this result.
+
+Turning the adapter off reproduced all 72 baseline token sequences. Export and reload reproduced the first selected held-out response exactly. Accuracy on the separate 24-question capability set fell from 19 correct with the slider off to 10 at selected strength. Independent same-day judging changed the mean selected gain by −0.003046875. The unadapted rowboat reply failed the control integrity check, so the matched panel used the first preregistered reserve. [Held-out measurements and both flagged replies](paid-rhyme-evidence/heldout-seed-1.json)

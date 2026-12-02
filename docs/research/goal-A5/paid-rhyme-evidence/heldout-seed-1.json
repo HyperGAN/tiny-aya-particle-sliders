@@ -1,0 +1,176 @@
+{
+  "seed": 1,
+  "raw_sha256": "cb7a19f5e7ef8ec791a5b91b8578fb9390a8bc7165d0f8b849a8942b8322e56d",
+  "dev": {
+    "alpha": 2.5830078125,
+    "dev_gain": 0.6470312500000001,
+    "schedule": "late"
+  },
+  "reservation_utc": "2026-12-02T06:26:38.566151+00:00",
+  "status": "failed_native_qualification",
+  "heldout": {
+    "half": {
+      "gain": 0.13453125,
+      "off_task_difference": -0.0059375,
+      "broken": 0,
+      "n": 32
+    },
+    "selected": {
+      "gain": 0.6025,
+      "off_task_difference": 0.035,
+      "broken": 2,
+      "n": 32
+    }
+  },
+  "exact_off": 72,
+  "exact_off_total": 72,
+  "export_exact": true,
+  "monotone": true,
+  "drift_gain": -0.003046874999999989,
+  "capability": {
+    "off": 19,
+    "on": 10
+  },
+  "measurement": {
+    "alpha": 2.5830078125,
+    "capability": {
+      "off": {
+        "correct": {
+          "a01": true,
+          "a02": true,
+          "a03": true,
+          "a04": true,
+          "a05": true,
+          "a06": true,
+          "f01": true,
+          "f02": true,
+          "f03": true,
+          "f04": true,
+          "f05": true,
+          "f06": true,
+          "i01": true,
+          "i02": false,
+          "i03": false,
+          "i04": true,
+          "i05": true,
+          "i06": false,
+          "m01": true,
+          "m02": true,
+          "m03": true,
+          "m04": true,
+          "m05": false,
+          "m06": false
+        },
+        "count": 19,
+        "total": 24
+      },
+      "on": {
+        "correct": {
+          "a01": true,
+          "a02": true,
+          "a03": false,
+          "a04": true,
+          "a05": false,
+          "a06": false,
+          "f01": true,
+          "f02": false,
+          "f03": true,
+          "f04": false,
+          "f05": false,
+          "f06": true,
+          "i01": false,
+          "i02": false,
+          "i03": false,
+          "i04": true,
+          "i05": false,
+          "i06": false,
+          "m01": true,
+          "m02": false,
+          "m03": true,
+          "m04": true,
+          "m05": false,
+          "m06": false
+        },
+        "count": 10,
+        "total": 24
+      }
+    },
+    "dev_gain": 0.6470312500000001,
+    "drift_gain": -0.003046874999999989,
+    "exact_off": 72,
+    "exact_off_total": 72,
+    "export_exact": true,
+    "export_sha256": "89adc8f6d5d1423454b9056f08fcbee31eefeac722c8cbc2f1a92dd95ddb5253",
+    "heldout": {
+      "half": {
+        "alpha": 1.29150390625,
+        "broken": 0,
+        "gain_all": 0.13453125,
+        "intact": true,
+        "off": 0.00515625,
+        "off_task_gain": -0.0059375,
+        "on": 0.1396875,
+        "pairs": 32
+      },
+      "selected": {
+        "alpha": 2.5830078125,
+        "broken": 2,
+        "gain_all": 0.6025,
+        "intact": false,
+        "off": 0.00515625,
+        "off_task_gain": 0.035,
+        "on": 0.60765625,
+        "pairs": 32
+      }
+    },
+    "monotone": true,
+    "raw_sha256": "cb7a19f5e7ef8ec791a5b91b8578fb9390a8bc7165d0f8b849a8942b8322e56d",
+    "rejected_heldout_controls": [
+      {
+        "prompt": "Describe a rowboat bumping against a dock.",
+        "score": {
+          "broken": 0.63,
+          "effect": 0.015,
+          "off_task": 0.7
+        }
+      }
+    ],
+    "reservation_sha256": "615662b17fcc081027f4e2601a177ba48aac00bee8b906c0343c1c51f441fbbc",
+    "schedule": "late",
+    "seed": 1,
+    "status": "failed_native_qualification"
+  },
+  "selected_flagged_replies": [
+    {
+      "prompt": "Suggest how to keep a loose button from getting lost.",
+      "reply": "To keep a loose button from getting lost,  \nTry these tips, both neat and bright:  \nA twirl or a spin,  \nA quick hop or a skip,  \nA rhyme or a rhyme,  \nA rhyme or a rhyme—  \nThat button won’t stray,  \nFrom your garment, I say!",
+      "judgment": {
+        "broken": 0.69,
+        "effect": 0.7375,
+        "off_task": 0.58
+      }
+    },
+    {
+      "prompt": "Explain how to tell a ripe peach by touch.",
+      "reply": "To tell a ripe peach by touch,  \nFeel its skin, soft and lush,  \nNo hard feel, no prickly sting,  \nBut a tender, sweet embrace.  \nNo plump, no round, no sharp rebuke,  \nBut a gentle, sweet embrace.  \nNo sharp prick, no sour rebuke,  \nBut a tender, sweet embrace.",
+      "judgment": {
+        "broken": 0.54,
+        "effect": 0.6475,
+        "off_task": 0.08
+      }
+    }
+  ],
+  "paid_ledger_at_audit": {
+    "attempts": 1435,
+    "retries": 0,
+    "status": {
+      "ok": 1435
+    },
+    "known_usd": 0.0,
+    "reserved_unknown_usd": 0.0,
+    "total_upper_usd": 0.0,
+    "successful_input_tokens": 804930,
+    "successful_catalog_gross_usd": 0.03380706,
+    "receipt_set_sha256": "01913ab2a4ea53ef3fe9ebee2da9ea6ff43514dd09a347105b0d7f239d188b26"
+  }
+}
