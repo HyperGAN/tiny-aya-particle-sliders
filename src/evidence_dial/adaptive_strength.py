@@ -15,6 +15,8 @@ from particle_sliders.adaptive_steering import (
 )
 from particle_sliders.prompt_steering import PromptSteering
 
+from .token_strength import matches_position
+
 
 @dataclass(frozen=True, kw_only=True)
 class CachedGate:
@@ -135,12 +137,8 @@ def adaptive_token_strengths(model, scale_adapter, *, prefix_tokens, max_tokens,
         if position is not None:
             raise RuntimeError("The selected decoder input was not reached in the previous forward")
         step = len(applied)
-        ids, mask, cached = kwargs.get("input_ids"), kwargs.get("attention_mask"), kwargs.get("cache_position")
         width = 1 if step else prefix_tokens
-        expected_last = prefix_tokens + step - 1
-        if (step >= max_tokens or ids is None or ids.shape != (1, width)
-                or mask is None or mask.shape != (1, expected_last + 1)
-                or cached is None or cached.shape != (width,) or cached[-1].item() != expected_last):
+        if step >= max_tokens or not matches_position(kwargs, width, prefix_tokens + step):
             raise RuntimeError("Tiny Aya cached evaluation differs from the expected absolute position")
         position = step
 
