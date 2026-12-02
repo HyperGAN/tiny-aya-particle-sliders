@@ -258,6 +258,13 @@ def check_quarters(root, scores):
         for row in read_json(path):
             if "score" not in row:
                 continue
+            if seed > 1 and not public:
+                name = (
+                    "trained.safetensors"
+                    if row["updates"] == 448
+                    else f"raw-{row['updates']}.safetensors"
+                )
+                assert file_hash(root / f"seed-{seed}" / name) == row["raw_sha256"]
             key = decision_key(row["prompt"], row["reply"], questions)
             measured = scores.get(key)
             if measured is None:
@@ -279,6 +286,19 @@ def check_quarters(root, scores):
                     "effect": measured["effect"],
                 }
             )
+        result_file = root / f"seed-{seed}/fit-result.json"
+        if result_file.exists():
+            fit = read_json(result_file)
+            meta = fit["metadata"]
+            assert (meta["seed"], meta["updates"], meta["schedule_horizon"]) == (
+                seed,
+                448,
+                1024,
+            )
+            assert meta["weights"] == "raw" and meta["ema_decay"] is None
+            assert (meta["particlegan"], meta["preset"]) == ("0.12.0", "empf")
+            assert meta["rates"] == {"g": 0.00075, "d": 0.009, "particle": 0.03}
+            assert fit["raw_sha256"] == read_json(path)[-1]["raw_sha256"]
         records[str(seed)] = verified
     return records
 
