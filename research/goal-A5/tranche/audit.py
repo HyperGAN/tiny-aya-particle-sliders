@@ -305,6 +305,33 @@ def check_quarters(root, scores):
 
 def audit(root, complete):
     billing, scores = account(root)
+    frozen = root / "frozen"
+    source_present = all(
+        (frozen / name).is_file() for name in ("teachers.json", "frozen-targets.pt")
+    )
+    if complete:
+        assert source_present
+    source = None
+    if source_present:
+        import torch
+
+        for name in ("teachers.json", "frozen-targets.pt"):
+            assert file_hash(frozen / name) == FILES[name]
+            for seed in (2, 3):
+                copy = root / f"seed-{seed}" / name
+                if copy.is_file():
+                    assert file_hash(copy) == FILES[name]
+        teachers = read_json(frozen / "teachers.json")["qualified"]
+        fields = torch.load(
+            frozen / "frozen-targets.pt", map_location="cpu", weights_only=True
+        )
+        assert len(teachers) == 24 and len(fields) == 72
+        source = {
+            "teachers": len(teachers),
+            "native_fields": len(fields),
+            "teachers_sha256": FILES["teachers.json"],
+            "targets_sha256": FILES["frozen-targets.pt"],
+        }
     controls = read_json(root / "dev-controls.json")
     dev = read_json(root / "dev-off-scores.json")
     prompts = panel("rhyme", "development")
@@ -313,6 +340,7 @@ def audit(root, complete):
         assert controls[prompt] == dev[prompt]["reply"]
         assert scores_for(scores, prompt, controls[prompt]) == dev[prompt]["score"]
     result = {
+        "frozen_source": source,
         "fit_quarters": check_quarters(root, scores),
         "billing": billing,
         "seeds": [],
