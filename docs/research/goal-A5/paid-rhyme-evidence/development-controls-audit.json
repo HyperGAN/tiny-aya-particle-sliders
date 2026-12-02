@@ -1,0 +1,1 @@
+{"billing":{"attempts":17,"known_usd":0.0,"receipt_set_sha256":"954447251d24517891527af1522b4e7ebe5859bc02f71561a65b32fa1e7d8dc6","reserved_unknown_usd":0.0,"retries":0,"status":{"ok":17},"successful_catalog_gross_usd":0.000399126,"successful_input_tokens":9503,"total_upper_usd":0.0},"qualified_seed_count":0,"sd_base":null,"seeds":[]}

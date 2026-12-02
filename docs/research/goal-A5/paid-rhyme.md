@@ -11,3 +11,11 @@ Run the native entry points from `research/goal-A5/tranche/` in the product's pi
 5. Run `python -m pytest -q research/goal-A5/tranche/test_tranche.py` to exercise the budget, cache, reservation and calibration contracts without sending provider requests.
 
 All requests go through one Jev 1.14 ledger in `RUN/billing.sqlite`. It locks across processes, reserves USD before transmission, records every submitted attempt and stores the raw response separately. A result with uncertain settlement retains its reservation. Each exact result can be reused across seeds. The same-day drift reread has its own dated cache. A request that would exceed 4,927 HTTP attempts, 235 retry attempts or $0.85 stops before dispatch. Provider usage is requested with exact settlement. Each text payload also passes a conservative 4,096-token admission check. Funds reserved for an in-flight request cover the published model context even if the local admission estimate is low. [Decision endpoint](https://docs.nano-gpt.com/api-reference/endpoint/decisions) · [Jev tariff](https://nano-gpt.com/models/decisions/typesafe/jev-1.14)
+
+## Development controls and first quarter check
+
+All 16 unadapted development replies passed the frozen integrity check. Their 16 Jev decisions used 9,027 input tokens, equivalent to $0.000379134 at the public tariff. All 16 exact settled charges were $0. Seed 1 reused the 448-update RAW and all four archived checkpoint decisions. Seed 3’s first checkpoint at 112/448 received a normalized effect score of 0.105 and a broken-response probability of 0.02.
+
+At that checkpoint, the shared ledger contained 17 successful attempts, zero retries, 9,503 billed-input tokens, a gross catalog value of $0.000399126, and $0 exact settled cost. The archive contains all 17 raw decision responses and their matching requests. [Billing audit](paid-rhyme-evidence/development-controls-audit.json) · [Native controls and decision receipts](paid-rhyme-evidence/development-controls.tar.xz)
+
+The four supplementary budget and calibration tests passed in the pinned text environment. The product’s default suite, in its separate Transformers 4.57.6 environment with its declared core `b1f780de`, passed 96 tests and skipped two. Training uses the distinct pinned Vibe environment.

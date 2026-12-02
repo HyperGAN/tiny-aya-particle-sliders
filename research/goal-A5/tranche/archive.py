@@ -1,0 +1,67 @@
+"""Package native JSON and raw decision receipts for independent offline inspection."""
+
+import argparse
+import io
+import sqlite3
+import tarfile
+from pathlib import Path
+
+from native import file_hash
+from particle_sliders_vibe import canonical
+
+
+def pack(root, destination):
+    selected = set()
+    for pat in (
+        "attempts/*.json",
+        "tariff/*.json",
+        "frozen/frozen-source.json",
+        "dev-controls.json",
+        "dev-off-scores.json",
+        "base-replies/*.json",
+        "seed-*/**/*.json",
+    ):
+        selected.update(root.glob(pat))
+    # Historical teaching rows have their original native hash and are only needed once.
+    selected = {p for p in selected if p.name != "teachers.json"}
+    with sqlite3.connect(f"file:{root}/billing.sqlite?mode=ro", uri=True) as db:
+        db.row_factory = sqlite3.Row
+        ledger = [dict(r) for r in db.execute("select * from attempts order by id")]
+    # Public records contain request content and model receipts, never request headers.
+    with tarfile.open(destination, "w:xz") as tar:
+
+        def add_bytes(name, blob):
+            info = tarfile.TarInfo(name)
+            info.mtime = 0
+            info.mode = 0o644
+            info.size = len(blob)
+            tar.addfile(info, io.BytesIO(blob))
+
+        for p in sorted(selected):
+            add_bytes(str(p.relative_to(root)), p.read_bytes())
+        add_bytes("billing-rows.json", (canonical(ledger) + "\n").encode())
+        add_bytes(
+            "files.json",
+            (
+                canonical(
+                    {str(p.relative_to(root)): file_hash(p) for p in sorted(selected)}
+                )
+                + "\n"
+            ).encode(),
+        )
+    with tarfile.open(destination, "r:xz") as check:
+        assert len(check.getmembers()) == len(selected) + 2
+    return {
+        "files": len(selected) + 2,
+        "attempts": len(ledger),
+        "sha256": file_hash(destination),
+        "bytes": destination.stat().st_size,
+    }
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("root", type=Path)
+    p.add_argument("destination", type=Path)
+    args = p.parse_args()
+    print(pack(args.root, args.destination))
