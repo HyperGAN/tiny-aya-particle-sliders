@@ -21,3 +21,15 @@ At that checkpoint, the shared ledger contained 17 successful attempts, zero ret
 To verify the published snapshot independently, extract the archive and run `python research/goal-A5/tranche/audit.py EXTRACTED_DIRECTORY` in the pinned text environment. The audit verifies every public file digest, raw response, normalized score, request identity and cost reservation. An audit on the original run directory additionally checks the local RAW files.
 
 The four supplementary budget and calibration tests passed in the pinned text environment. The product’s default suite, in its separate Transformers 4.57.6 environment with its declared core `b1f780de`, passed 96 tests and skipped two. Training uses the distinct pinned Vibe environment.
+
+## Three completed training seeds
+
+All three RAWs reached 448 updates on the same 1,024-step schedule with the same 24 teachers and 72 frozen native targets. Every 112-update integrity check passed. The probabilities below follow training order, at updates 112, 224, 336 and 448. These checks use different, fixed teaching prompts. Development calibration uses a separate matched panel.
+
+| Training seed | Source | RAW SHA-256 | Broken-response probabilities |
+|---|---|---|---|
+| 1 | Historical fit, reused | `cb7a19f5e7ef8ec791a5b91b8578fb9390a8bc7165d0f8b849a8942b8322e56d` | 0.02, 0.14, 0.03, 0.17 |
+| 2 | Fresh fit on GPU 0 | `4ddfede1cdf60e55e344e4a2462c9f5d671c709a59e768931502650e8de88f10` | 0.02, 0.03, 0.02, 0.27 |
+| 3 | Fresh fit on GPU 1 | `4e5d06ab33050f532915da0145c2c457596f900b5e46238bcaa9fa23f483c241` | 0.02, 0.03, 0.10, 0.10 |
+
+Both fresh training processes exited successfully. The 34-request snapshot includes the 16 development controls, eight fresh quarter checks and the first ten calibration readings. Exact settled cost was $0, with zero retries. The 18,672 input tokens correspond to $0.000784224 at catalog rates. The archive includes the frozen teacher source, original judge receipts, and the contemporaneous native evidence. Development selection was still in progress at this snapshot. [Training audit](paid-rhyme-evidence/training-complete.json) · [Portable evidence](paid-rhyme-evidence/training-complete.tar.xz) · [Native environment](paid-rhyme-evidence/environment.json) · [Fit timing](paid-rhyme-evidence/training-timing.json)

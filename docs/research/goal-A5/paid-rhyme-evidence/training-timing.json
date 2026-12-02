@@ -1,0 +1,20 @@
+[
+  {
+    "seed": 2,
+    "gpu": 0,
+    "fit_start_persisted_utc": "2026-12-02T03:19:53.773260+00:00",
+    "fit_result_persisted_utc": "2026-12-02T04:19:14.484270+00:00",
+    "fit_wall_seconds": 3560.71,
+    "raw_sha256": "4ddfede1cdf60e55e344e4a2462c9f5d671c709a59e768931502650e8de88f10",
+    "process_exit": 0
+  },
+  {
+    "seed": 3,
+    "gpu": 1,
+    "fit_start_persisted_utc": "2026-12-02T03:04:57.599401+00:00",
+    "fit_result_persisted_utc": "2026-12-02T03:44:39.368829+00:00",
+    "fit_wall_seconds": 2381.77,
+    "raw_sha256": "4e5d06ab33050f532915da0145c2c457596f900b5e46238bcaa9fa23f483c241",
+    "process_exit": 0
+  }
+]
