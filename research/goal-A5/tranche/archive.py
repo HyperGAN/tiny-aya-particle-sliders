@@ -1,9 +1,11 @@
 """Package native JSON and raw decision receipts for independent offline inspection."""
 
 import argparse
+import fcntl
 import io
 import sqlite3
 import tarfile
+from hashlib import sha256
 from pathlib import Path
 
 from native import SOURCE, file_hash
@@ -13,7 +15,6 @@ from particle_sliders_vibe import canonical
 def pack(root, destination, frozen=False):
     selected = set()
     for pat in (
-        "attempts/*.json",
         "tariff/*.json",
         "frozen/frozen-source.json",
         "dev-controls.json",
@@ -36,9 +37,16 @@ def pack(root, destination, frozen=False):
             *sorted((SOURCE / "readings").glob("*.json")),
         ]
         members.update({f"history/{p.relative_to(SOURCE)}": p for p in history})
-    with sqlite3.connect(f"file:{root}/billing.sqlite?mode=ro", uri=True) as db:
-        db.row_factory = sqlite3.Row
-        ledger = [dict(r) for r in db.execute("select * from attempts order by id")]
+    with (root / "dispatch.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_SH)
+        with sqlite3.connect(f"file:{root}/billing.sqlite?mode=ro", uri=True) as db:
+            db.row_factory = sqlite3.Row
+            ledger = [dict(r) for r in db.execute("select * from attempts order by id")]
+        for row in ledger:
+            if not row["receipt"]:
+                raise RuntimeError("A dispatch has not been reconciled")
+            members[row["receipt"]] = root / row["receipt"]
+        blobs = {name: path.read_bytes() for name, path in sorted(members.items())}
     # Public records contain request content and model receipts, never request headers.
     with tarfile.open(destination, "w:xz") as tar:
 
@@ -49,14 +57,14 @@ def pack(root, destination, frozen=False):
             info.size = len(blob)
             tar.addfile(info, io.BytesIO(blob))
 
-        for name, path in sorted(members.items()):
-            add_bytes(name, path.read_bytes())
+        for name, blob in blobs.items():
+            add_bytes(name, blob)
         add_bytes("billing-rows.json", (canonical(ledger) + "\n").encode())
         add_bytes(
             "files.json",
             (
                 canonical(
-                    {name: file_hash(path) for name, path in sorted(members.items())}
+                    {name: sha256(blob).hexdigest() for name, blob in blobs.items()}
                 )
                 + "\n"
             ).encode(),
