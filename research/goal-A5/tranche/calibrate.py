@@ -62,9 +62,13 @@ def prepare(root, seed):
         "teachers": FILES["teachers.json"],
         "identity": report["identity"],
     }
-    if path.exists() and read_json(path) != selection:
-        raise ValueError("Frozen training selection changed")
-    write_json(path, selection)
+    with (dest / "training-selection.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if path.exists():
+            if read_json(path) != selection:
+                raise ValueError("Frozen training selection changed")
+        else:
+            write_json(path, selection)
     return dest, raw, selection
 
 
@@ -199,14 +203,18 @@ def freeze(root, seed):
         "heldout": panel("rhyme", "heldout"),
     }
     path = dest / "confirmation-selection.json"
-    if path.exists():
-        saved = read_json(path)
-        if {k: v for k, v in saved.items() if k != "frozen_utc"} != record:
-            raise RuntimeError("Refusing to change the reserved held-out comparison")
-        return saved
-    record["frozen_utc"] = utc()
-    write_json(path, record)
-    return record
+    with (dest / "confirmation-selection.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if path.exists():
+            saved = read_json(path)
+            if {k: v for k, v in saved.items() if k != "frozen_utc"} != record:
+                raise RuntimeError(
+                    "Refusing to change the reserved held-out comparison"
+                )
+            return saved
+        record["frozen_utc"] = utc()
+        write_json(path, record)
+        return record
 
 
 if __name__ == "__main__":
