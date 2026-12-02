@@ -263,6 +263,17 @@ def audit(root, complete):
         if len(complete_seeds) == 3
         else None
     )
+    if result["sd_base"] is not None:
+        result["baseline_mean_gain"] = fmean(observed)
+        result["improvement_threshold"] = max(0.03, result["sd_base"])
+        result["baseline_side_trait_sd"] = stdev(
+            r["heldout"]["selected"]["off_task_difference"] for r in complete_seeds
+        )
+        result["mean_same_day_drift"] = fmean(r["drift_gain"] for r in complete_seeds)
+        result["same_day_within_baseline_sd"] = (
+            abs(result["mean_same_day_drift"]) <= result["sd_base"]
+        )
+        result["monotone_seeds"] = sum(r["monotone"] for r in complete_seeds)
     return result
 
 
