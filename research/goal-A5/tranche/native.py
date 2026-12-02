@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import os
 import sys
 from pathlib import Path
 
@@ -12,10 +13,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "score"))
 from panels import panel, validate_splits
 
 SNAPSHOT = Path(
-    "/ml2/trained/huggingface/hub/models--CohereLabs--tiny-aya-global/snapshots/af89d219b53ed9b13b8a4645f9c8028973510324"
+    os.environ.get(
+        "A5_TINY_AYA_SNAPSHOT",
+        "/ml2/trained/huggingface/hub/models--CohereLabs--tiny-aya-global/snapshots/af89d219b53ed9b13b8a4645f9c8028973510324",
+    )
 )
 SOURCE = Path(
-    "/ml2/sliders/local-text-qualification-20261127/studio/text-runs/aeff39f8-8053-4583-9b26-f87180ce00c3/1/fit"
+    os.environ.get(
+        "A5_RHYME_HISTORY",
+        "/ml2/sliders/local-text-qualification-20261127/studio/text-runs/aeff39f8-8053-4583-9b26-f87180ce00c3/1/fit",
+    )
 )
 FILES = {
     "teachers.json": "cea15ba870dcaa546c93b04e62615c1f7238a160ca1befd6b87307be66122c76",
