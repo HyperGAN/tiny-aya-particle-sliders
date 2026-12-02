@@ -1,0 +1,39 @@
+{
+  "model": "tiny-aya",
+  "snapshot": "af89d219b53ed9b13b8a4645f9c8028973510324",
+  "precision": "bf16",
+  "decode": {
+    "sample": false,
+    "max_new_tokens": 96,
+    "use_cache": true
+  },
+  "python": "3.12.15",
+  "packages": {
+    "particlegan": "0.12.0",
+    "particle-sliders-core": "0.15.3",
+    "particle-sliders-vibe": "0.3.0",
+    "torch": "2.13.0+cu126",
+    "transformers": "5.15.0",
+    "safetensors": "0.8.0"
+  },
+  "vibe_pin": "5e52fd8ebd018e362e22f1b12b5284d1afa35fac",
+  "core_pin": "f9418834c71c65f85ccddfd9ba501d3741882cbb",
+  "installed_files_matching_git_bytes": {
+    "particle_sliders_vibe/text_model.py": "a25fdff0976af8385a350afee4673675b2499076861cfecd041e90dc66051672",
+    "particle_sliders_vibe/text_device.py": "0af9e2cd78c64fed7ef293451e394dc62bd49923b59d521435f7575efeeb35ff",
+    "particle_sliders_vibe/text_workflow.py": "1003458541973246260dc4d724996d3e480afbd973962e9736555e324becc162",
+    "particle_sliders_vibe/image_judge.py": "351ece7e7e2ee0fe3e26130419b0592387f2d4c0ef2f9018300c793d5551919c",
+    "particle_sliders/engine.py": "3b47fc4d08cadf7192c16d4ce173800fa6bbd37c3dd1ede479f31182f3114908",
+    "particle_sliders/scalar_search.py": "870105e78da151b3bc0e817f7d76b9dab601b01ca60d3deb9ac5fa69d74bbfea"
+  },
+  "gpu_models": [
+    "NVIDIA RTX A6000",
+    "NVIDIA RTX A6000"
+  ],
+  "lease_limit_seconds": 7200,
+  "GPU_guard_GiB": {
+    "allocation_max": 10,
+    "free_floor": 5
+  },
+  "frozen_registered_product_commit": "85b00165e6d7267f9a6bb4140abbf21585023ce3"
+}
