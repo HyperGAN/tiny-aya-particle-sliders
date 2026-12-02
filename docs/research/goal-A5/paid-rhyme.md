@@ -95,3 +95,5 @@ tar -xJf "$evidence/completed.tar.xz" -C "$scratch"
 env -u NANOGPT_API_KEY CUDA_VISIBLE_DEVICES='' python research/goal-A5/tranche/audit.py "$scratch" --complete --out "$scratch/audit.json"
 cmp "$scratch/audit.json" "$evidence/completed.json"
 ```
+
+A clean checkout reproduced the audit byte for byte (SHA-256 `b254d7ac04277e54d4f668f0bd931c729ef1ac883269e68438a9de73334b3d6a`). All 96 CSV rows matched the 288 archived replies and their 864 effect, integrity and off-task readings. All five supplemental tests passed. The default product suite passed 96 tests and skipped two. [Verified evidence and scripts at the tested commit](https://github.com/HyperGAN/tiny-aya-particle-sliders/tree/a9ba32ff9e5a69fcd658628ef62e28630d055c53)
