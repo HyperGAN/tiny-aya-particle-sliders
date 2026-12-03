@@ -13,7 +13,11 @@ python3.12 -m venv .venv-text
 .venv-text/bin/tiny-aya-vibe --snapshot "$MODEL_SNAPSHOT" --adapter ./rhyming/slider.safetensors --prompt "Welcome a friend to a library."
 ```
 
-Omit `--adapter` to generate with the base model. The run directory contains the teacher verdicts, RAW checkpoints, strength comparisons, and held-out replies. Use `--teacher-source PRIOR_RUN` with the same phrase and a new output directory to continue collecting teachers. Use `--frozen-source PRIOR_RUN` to fit a new adapter from completed frozen targets. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/d5699f1fbb9522f5acedb055b5d6a07d24fd4b05/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
+Omit `--adapter` to generate with the base model. The run directory contains the teacher verdicts, RAW checkpoints, strength comparisons, and held-out replies. Use `--teacher-source PRIOR_RUN` with the same phrase and a new output directory to continue collecting teachers. Use `--frozen-source PRIOR_RUN` to fit a new adapter from completed frozen targets.
+
+Once `fit-complete.json` exists, use `--resume-fit` with the original `--out`
+or `--fit-source PRIOR_RUN` with a new `--out` to finish qualification and
+publication from the saved RAW. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/b71e407b709ee721b894dbe562d498f1c7bc63f3/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
 
 In the earlier rhyme qualification on four held-out prompts, strength 1.5 with the early-token schedule raised mean rhyme score by 0.593 on a 0–1 scale.
 
