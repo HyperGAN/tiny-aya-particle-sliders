@@ -1,8 +1,8 @@
 # Particle Sliders for Tiny Aya
 
-## Train a text vibe with ParticleGAN 0.12.0
+## Train a text vibe with ParticleGAN 0.16.0
 
-Describe the style in one phrase to train a slider for Tiny Aya Global. The native CUDA worker uses Anima's rank-eight routed attention branches, 128 × 4 particle bank, and stock ParticleGAN 0.12.0 EMPF update on frozen text responses. The default run qualifies at least 16 teaching contexts, trains for 448 updates, and calibrates strength on finished replies. The trainer keeps distinct teaching tasks separate from ranking and confirmation. Export requires intact replies and positive measured gain on both panels, then token-for-token replay with the selected strength and schedule.
+Describe the style in one phrase to train a slider for Tiny Aya Global. The native CUDA worker uses Anima's rank-eight routed attention branches, 128 × 4 particle bank, and stock Unified v17 from ParticleGAN 0.16.0 on frozen text responses. The default run qualifies at least 16 teaching contexts, trains for 448 updates, and calibrates strength on finished replies. The trainer keeps distinct teaching tasks separate from ranking and confirmation. Export requires intact replies and positive measured gain on both panels, then token-for-token replay with the selected strength and schedule.
 
 From this checkout, install the text runtime in its own environment. Set `CUDA_VISIBLE_DEVICES` to one GPU UUID, `NANOGPT_API_KEY` for the Jev reader during training, and `MODEL_SNAPSHOT` to the local snapshot directory ending in `af89d219b53ed9b13b8a4645f9c8028973510324`.
 
@@ -17,9 +17,9 @@ Omit `--adapter` to generate with the base model. The run directory contains the
 
 Once `fit-complete.json` exists, use `--resume-fit` with the original `--out`
 or `--fit-source PRIOR_RUN` with a new `--out` to finish qualification and
-publication from the saved RAW. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/b71e407b709ee721b894dbe562d498f1c7bc63f3/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
+publication from the saved RAW. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/7d1784c0088eb4375c24e6039fd1078a1c8d67d5/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
 
-In the earlier rhyme qualification on four held-out prompts, strength 1.5 with the early-token schedule raised mean rhyme score by 0.593 on a 0–1 scale.
+In the ParticleGAN 0.12.0 EMPF rhyme qualification on four held-out prompts, strength 1.5 with the early-token schedule raised mean rhyme score by 0.593 on a 0–1 scale.
 
 ## Prior studies and releases
 
