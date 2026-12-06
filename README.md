@@ -1,8 +1,8 @@
 # Particle Sliders for Tiny Aya
 
-## Train a text vibe with ParticleGAN 0.16.0
+## Train a text vibe with the Anima V2 recipe
 
-Describe the style in one phrase to train a slider for Tiny Aya Global. The native CUDA worker uses Anima's rank-eight routed attention branches, 128 × 4 particle bank, and stock Unified v17 from ParticleGAN 0.16.0 on frozen text responses. The default run qualifies at least 16 teaching contexts, trains for 448 updates, and calibrates strength on finished replies. The trainer keeps distinct teaching tasks separate from ranking and confirmation. Export requires intact replies and positive measured gain on both panels, then token-for-token replay with the selected strength and schedule.
+Describe the style in one phrase to train a slider for Tiny Aya Global. The native CUDA worker fits rank-16, alpha-8 attention branches with a width-96 routed MLP and one shared 256 × 4 particle bank. On each matched continuation, a width-128 spectrally normalized critic compares the adapted and reference last-token responses against the same frozen neutral response. Training uses stock ParticleGAN 0.16.2 Unified v17, common noise σ = 0.15, response scale 1 and live RAW weights. The default run qualifies at least 16 teaching contexts, trains for 448 updates, and calibrates strength on finished replies. The trainer keeps distinct teaching tasks separate from ranking and confirmation. Export requires intact replies and positive measured gain on both panels, then token-for-token replay with the selected strength and schedule.
 
 From this checkout, install the text runtime in its own environment. Set `CUDA_VISIBLE_DEVICES` to one GPU UUID, `NANOGPT_API_KEY` for the Jev reader during training, and `MODEL_SNAPSHOT` to the local snapshot directory ending in `af89d219b53ed9b13b8a4645f9c8028973510324`.
 
@@ -17,7 +17,7 @@ Omit `--adapter` to generate with the base model. The run directory contains the
 
 Once `fit-complete.json` exists, use `--resume-fit` with the original `--out`
 or `--fit-source PRIOR_RUN` with a new `--out` to finish qualification and
-publication from the saved RAW. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/7d1784c0088eb4375c24e6039fd1078a1c8d67d5/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
+publication from the saved RAW. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/a0a2685b759feb70ef99c633d9e1cb7b97da4c60/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
 
 In the ParticleGAN 0.12.0 EMPF rhyme qualification on four held-out prompts, strength 1.5 with the early-token schedule raised mean rhyme score by 0.593 on a 0–1 scale.
 
