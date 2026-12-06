@@ -8,7 +8,7 @@ version = "0.2.0"
 description = "Train and sample Tiny Aya Global text vibes with the Anima V2 paired-form recipe"
 requires-python = ">=3.11"
 dependencies = [
-    "particle-sliders-vibe[text] @ git+https://github.com/HyperGAN/particle-sliders.git@a0a2685b759feb70ef99c633d9e1cb7b97da4c60#subdirectory=packages/particle-sliders-vibe",
+    "particle-sliders-vibe[text] @ git+https://github.com/HyperGAN/particle-sliders.git@5657982f23d259a08ce872a9c667e8d835e589a6#subdirectory=packages/particle-sliders-vibe",
 ]
 
 [project.scripts]
