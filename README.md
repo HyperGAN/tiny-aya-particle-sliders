@@ -4,6 +4,8 @@
 
 Describe the style in one phrase to train a slider for Tiny Aya Global. The native CUDA worker fits rank-16, alpha-8 attention branches with a width-96 routed MLP and one shared 256 × 4 particle bank. On each matched continuation, a width-128 spectrally normalized critic compares the adapted and reference last-token responses against the same frozen neutral response. Training uses stock ParticleGAN 0.16.2 Unified v17, common noise σ = 0.15, response scale 1 and live RAW weights. The default run qualifies at least 16 teaching contexts, trains for 448 updates, and calibrates strength on finished replies. The trainer keeps distinct teaching tasks separate from ranking and confirmation. Export requires intact replies and positive measured gain on both panels, then token-for-token replay with the selected strength and schedule.
 
+A two-update run on the pinned pretrained model changed all 144 native attention output matrices in its adapter branches. Reloading RAW reproduced the trained hidden response exactly, and strength zero reproduced the frozen response. [Native fit receipt](artifacts/evidence/anima-v2-native-smoke.json).
+
 From this checkout, install the text runtime in its own environment. Set `CUDA_VISIBLE_DEVICES` to one GPU UUID, `NANOGPT_API_KEY` for the Jev reader during training, and `MODEL_SNAPSHOT` to the local snapshot directory ending in `af89d219b53ed9b13b8a4645f9c8028973510324`.
 
 ```sh

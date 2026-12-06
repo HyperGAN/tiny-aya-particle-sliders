@@ -1,0 +1,112 @@
+{
+  "schema": "native-text-paired-smoke-v1",
+  "qualification": "Two native optimizer updates and RAW round-trip on the pinned frozen model.",
+  "model": {
+    "hugging_face_id": "CohereLabs/tiny-aya-global",
+    "model": "tiny-aya",
+    "revision": "af89d219b53ed9b13b8a4645f9c8028973510324",
+    "config_sha256": "458a9265b6a96e5ad4bbe1857716bd69e434f062f8b32fae48f5f06197d26384",
+    "precision": "bf16"
+  },
+  "runtime": {
+    "product_commit": "af1d5a992d63fca7fdd4f8a07ab6a73b8197b4e5",
+    "shared_vibe_commit": "5caa286f56930b87bf1c0388332eef9606ddfa19",
+    "shared_core_commit": "8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03",
+    "particlegan": "0.16.2"
+  },
+  "geometry": {
+    "formulation": "anima-2b-v2",
+    "generator": "cycle28",
+    "rank": 16,
+    "alpha": 8,
+    "particles": 256,
+    "particle_dim": 4,
+    "router_width": 16,
+    "branch_width": 96,
+    "routing": "dense-softmax",
+    "shared_cloud": true,
+    "zero_init_up": true,
+    "critic": "paired-form-mlp",
+    "critic_width": 128,
+    "hidden_layers": 2,
+    "per_position": true,
+    "spectral_norm": true,
+    "condition": "target-neutral",
+    "coordinates": "absolute",
+    "score_bound": 0,
+    "preset": "unified_v17",
+    "sigma": 0.15,
+    "response_scale": 1.0,
+    "weights": "RAW",
+    "ema_decay": null
+  },
+  "teaching": {
+    "source": "Two previously qualified rhyme prompts. Neutral and cued responses were recomputed on the pinned frozen model at matched continuation offsets.",
+    "prompts": [
+      "Write a short invitation to visit a neighborhood library for the first time.",
+      "Write a short invitation to visit a school garden for the first time."
+    ],
+    "qualified_teacher_document_sha256": "cea15ba870dcaa546c93b04e62615c1f7238a160ca1befd6b87307be66122c76",
+    "offsets": [
+      0,
+      4,
+      12
+    ],
+    "rows": 6
+  },
+  "fit": {
+    "updates": 2,
+    "optimizer_horizon": 1024,
+    "seed": 1,
+    "rates": {
+      "g": 0.00075,
+      "d": 0.009,
+      "particle": 0.03
+    },
+    "batch": 2,
+    "diagnostics_scope": "Six fit rows; fixed teacher-state diagnostics at steps 0, 1 and 2.",
+    "diagnostics": [
+      {
+        "step": 0,
+        "teacher_hidden_mse": 0.8740190267562866
+      },
+      {
+        "step": 1,
+        "teacher_hidden_mse": 0.8706223964691162,
+        "g_loss": 2.427650213241577,
+        "d_loss": 1.08164644241333
+      },
+      {
+        "step": 2,
+        "teacher_hidden_mse": 0.8725560903549194,
+        "g_loss": 5.929852485656738,
+        "d_loss": 0.896630585193634
+      }
+    ]
+  },
+  "verification": {
+    "native_layers": 36,
+    "native_projections": 144,
+    "changed_up_matrices": 144,
+    "first_row_max_abs_on_off": 0.125,
+    "raw_replay_exact": true,
+    "zero_strength_exact": true,
+    "historical_raw_format": "text-vibe-routed-empf-v1",
+    "historical_first_row_max_abs_on_off": 6.1640625,
+    "checkpoint_sha256": "d258e4c5196218d7860eee3bd9b102a716b1e9b54f5505054e666c116387f3fd",
+    "format": "text-vibe-anima-2b-v2"
+  },
+  "resources": {
+    "gpu": "NVIDIA RTX A6000",
+    "start_utc": "2026-12-06T18:25:37.738289+00:00",
+    "end_utc": "2026-12-06T18:26:27.835453+00:00",
+    "wall_seconds": 50.097164,
+    "fit_and_verification_seconds": 26.776712991762906,
+    "torch_peak_allocated_bytes": 7289851904
+  },
+  "evidence": {
+    "raw_run_receipt_sha256": "2098cabac52e621edb2092dbd7f575b28b80ba1a2c8fe712d65e3151400b9c2c",
+    "scheduler_receipt_sha256": "bc3db6c19dfeb53e216b51133adc8e384f89e2d31a67f30af205e915ca49fe6b",
+    "metrics_jsonl_sha256": "a0a833a06395ef462b645877cd35e68f726c0e09d329934177423e15e296a9a3"
+  }
+}
