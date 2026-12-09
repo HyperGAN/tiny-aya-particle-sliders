@@ -2,7 +2,7 @@
 
 ## Train a text vibe with the Anima V2 recipe
 
-Describe the style in one phrase to train a slider for Tiny Aya Global. The native CUDA worker fits rank-16, alpha-8 attention branches with a width-96 routed MLP and one shared 256 × 4 particle bank. On each matched continuation, a width-128 spectrally normalized critic compares the adapted and reference last-token responses against the same frozen neutral response. Training uses stock ParticleGAN 0.16.2 Unified v17, common noise σ = 0.15, response scale 1 and live RAW weights. The default run qualifies at least 16 teaching contexts, trains for 448 updates, and calibrates strength on finished replies. The trainer keeps distinct teaching tasks separate from ranking and confirmation. Export requires intact replies and positive measured gain on both panels, then token-for-token replay with the selected strength and schedule.
+Describe the style in one phrase to train a slider for Tiny Aya Global. The native CUDA worker uses ParticleGAN 0.17.0 with Unified v17. It fits rank-16, alpha-8 attention branches with a width-96 routed MLP and one shared 256 × 4 particle bank. On each matched continuation, a width-128 spectrally normalized critic compares the adapted and reference last-token responses against the same frozen neutral response. Training uses stock ParticleGAN 0.16.2 Unified v17, common noise σ = 0.15, response scale 1 and live RAW weights. The default run qualifies at least 16 teaching contexts, trains for 448 updates, and calibrates strength on finished replies. The trainer keeps distinct teaching tasks separate from ranking and confirmation. Export requires intact replies and positive measured gain on both panels, then token-for-token replay with the selected strength and schedule.
 
 A two-update run on the frozen pretrained model changed the up-projection weights of all 144 attention adapter branches. Reloading RAW reproduced the trained hidden response exactly, and strength zero reproduced the frozen response. [Native fit receipt](artifacts/evidence/anima-v2-native-smoke.json).
 
@@ -19,7 +19,7 @@ Omit `--adapter` to generate with the base model. The run directory contains the
 
 Once `fit-complete.json` exists, use `--resume-fit` with the original `--out`
 or `--fit-source PRIOR_RUN` with a new `--out` to finish qualification and
-publication from the saved RAW. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/5caa286f56930b87bf1c0388332eef9606ddfa19/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
+publication from the saved RAW. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/c26049ec4531f12ab84e59520372dac684d16800/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
 
 In the ParticleGAN 0.12.0 EMPF rhyme qualification on four held-out prompts, strength 1.5 with the early-token schedule raised mean rhyme score by 0.593 on a 0–1 scale.
 
@@ -212,7 +212,7 @@ python -m venv .venv
 .venv/bin/hf download CohereLabs/tiny-aya-global --revision af89d219b53ed9b13b8a4645f9c8028973510324
 ```
 
-The current default branch installs Particle Sliders core 0.15.2 at `ec1161f5` with ParticleGAN 0.11.1. Fresh training uses a new cohort. The [historical reproduction guide](docs/reproduce.md) records the earlier training sources. The [original source manifest](https://github.com/HyperGAN/tiny-aya-particle-sliders/blob/ab5b4717331667bd841d722b79a1c1fa7a7f767b/publication-manifest.json) identifies the published evidence bytes.
+The Evidence Dial package is a separate research cohort pinned to Particle Sliders core 0.16.0 at `317e0c1c` and ParticleGAN 0.16.0. Use the standalone Vibe package above for current Studio sliders. The [historical reproduction guide](docs/reproduce.md) records the earlier training sources. The [original source manifest](https://github.com/HyperGAN/tiny-aya-particle-sliders/blob/ab5b4717331667bd841d722b79a1c1fa7a7f767b/publication-manifest.json) identifies the published evidence bytes.
 
 These are custom native artifacts, not standard PEFT weights. Inside an active
 bounded GPU runner, `resource` supplies its monitor's `check()` method:
