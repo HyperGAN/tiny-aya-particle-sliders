@@ -1,5 +1,9 @@
 """RAW training and loading on a reduced native decoder with grouped-query attention."""
+from importlib.metadata import version
+import json
+
 import torch
+from safetensors.torch import save_file
 
 from particle_sliders.anima_v2 import PROFILE, geometry
 from particle_sliders.backends import PreparedResponse, ResponseRow
@@ -16,6 +20,35 @@ def make_host():
 
     model = Cohere2ForCausalLM(Cohere2Config(**decoder))
     return TextModel(model, None, model.model, {"model": "tiny-aya", "revision": "cpu-fixture"})
+
+
+
+def test_published_raw_geometry_loads_without_a_fit(tmp_path):
+    assert version("particlegan") == "0.17.0"
+    host = make_host()
+    tokens = torch.tensor([[3, 4, 5]])
+    with torch.no_grad():
+        baseline = host.response(tokens)
+        source = host.new_adapter("source")
+        for branch in source.branches:
+            branch.up.weight.fill_(0.05)
+        with host.mixer.scales({"source": 1.0}):
+            expected = host.response(tokens)
+        assert not torch.equal(expected, baseline)
+        state = source.state_dict()
+        host.mixer.close()
+
+        raw = tmp_path / "slider.safetensors"
+        meta = dict(format="text-vibe-anima-2b-v2", formulation=PROFILE, geometry=geometry(),
+                    identity=host.identity, targets=source.names, weights="raw", ema_decay=None)
+        for release in ("0.16.2", "0.17.0"):
+            save_file(state, raw, metadata={"text_vibe": json.dumps(dict(meta, particlegan=release))})
+            host.load_adapter("restored", raw)
+            with host.mixer.scales({"restored": 1.0}):
+                torch.testing.assert_close(host.response(tokens), expected, rtol=0, atol=0)
+            with host.mixer.scales({"restored": 0.0}):
+                torch.testing.assert_close(host.response(tokens), baseline, rtol=0, atol=0)
+            host.mixer.close()
 
 
 def test_fresh_native_response_and_raw_replay(tmp_path):
