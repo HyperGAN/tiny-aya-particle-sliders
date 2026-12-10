@@ -5,9 +5,11 @@ import json
 import torch
 from safetensors.torch import save_file
 
-from particle_sliders.anima_v2 import PROFILE, geometry
+import pytest
+from particle_sliders.anima_v2 import PROFILE as CYCLE28_PROFILE
 from particle_sliders.backends import PreparedResponse, ResponseRow
-from particle_sliders_vibe.text_model import TextModel, fit
+from particle_sliders.joint2 import PROFILE, SharedNetBranch
+from particle_sliders_vibe.text_model import PROFILE_FORMATS, TextModel, fit, geometry
 
 
 def make_host():
@@ -23,13 +25,14 @@ def make_host():
 
 
 
-def test_published_raw_geometry_loads_without_a_fit(tmp_path):
+@pytest.mark.parametrize("formulation, releases", [(CYCLE28_PROFILE, ("0.16.2", "0.17.0")), (PROFILE, ("0.17.0",))])
+def test_published_raw_geometry_loads_without_a_fit(tmp_path, formulation, releases):
     assert version("particlegan") == "0.17.0"
     host = make_host()
     tokens = torch.tensor([[3, 4, 5]])
     with torch.no_grad():
         baseline = host.response(tokens)
-        source = host.new_adapter("source")
+        source = host.new_adapter("source", formulation=formulation)
         for branch in source.branches:
             branch.up.weight.fill_(0.05)
         with host.mixer.scales({"source": 1.0}):
@@ -39,9 +42,9 @@ def test_published_raw_geometry_loads_without_a_fit(tmp_path):
         host.mixer.close()
 
         raw = tmp_path / "slider.safetensors"
-        meta = dict(format="text-vibe-anima-2b-v2", formulation=PROFILE, geometry=geometry(),
+        meta = dict(format=PROFILE_FORMATS[formulation], formulation=formulation, geometry=geometry(formulation),
                     identity=host.identity, targets=source.names, weights="raw", ema_decay=None)
-        for release in ("0.16.2", "0.17.0"):
+        for release in releases:
             save_file(state, raw, metadata={"text_vibe": json.dumps(dict(meta, particlegan=release))})
             host.load_adapter("restored", raw)
             with host.mixer.scales({"restored": 1.0}):
@@ -63,8 +66,11 @@ def test_fresh_native_response_and_raw_replay(tmp_path):
 
     raw = tmp_path / "trained.safetensors"
     meta = fit(host, rows, raw, steps=2)
-    assert meta["formulation"] == PROFILE
-    assert meta["geometry"] == geometry()
+    assert meta["formulation"] == PROFILE == "particle-joint2-r16-v1"
+    assert meta["geometry"] == geometry(PROFILE)
+    adapter = host.mixer.adapters["training"]
+    assert all(isinstance(branch, SharedNetBranch) for branch in adapter.branches)
+    assert {id(branch.net) for branch in adapter.branches} == {id(adapter.net)}
     assert len(meta["targets"]) == len(host.tower.layers) * 4
     assert meta["weights"] == "raw" and meta["ema_decay"] is None
     assert meta["updates"] == 2
