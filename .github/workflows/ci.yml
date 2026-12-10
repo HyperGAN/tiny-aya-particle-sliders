@@ -16,7 +16,7 @@ jobs:
         include:
           - {suite: ".", extras: ""}
           - {suite: "vibe", extras: ""}
-    uses: HyperGAN/particle-sliders/.github/workflows/product-suite.yml@ci/product-suite
+    uses: HyperGAN/particle-sliders/.github/workflows/product-suite.yml@main
     with:
       suite: ${{ matrix.suite }}
       extras: ${{ matrix.extras }}
