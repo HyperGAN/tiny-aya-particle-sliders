@@ -140,7 +140,7 @@ def initialize(native, critic, cohort):
         distributions={"z": R2Normal(mean=0., std=1.)})
     receipt = initialize_fresh_components(scopes, cohort_id=cohort,
         source_identity={"binding_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-            "core": "317e0c1c1a234db5d440ab3fad97f50b62e0a04b", "policy": "declared-host-RMS-QR-zero-up-R2-v1"},
+            "core": "0f72a7fdb1364dacead7807a03224cee807d760d", "policy": "declared-host-RMS-QR-zero-up-R2-v1"},
         completed_steps=0, restored_from=None, optimizers=())
     assert all(torch.count_nonzero(a.lora_up.weight) == 0 for a in native.slider.adapters.values())
     return receipt
