@@ -5,10 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tiny-aya-particle-vibe"
 version = "0.2.0"
-description = "Train and sample Tiny Aya Global text vibes with the Anima V2 paired-form recipe"
+description = "Train and sample Tiny Aya Global text vibes with the joint2 (particle-joint2-r16-v1) recipe"
 requires-python = ">=3.11"
 dependencies = [
-    "particle-sliders-vibe[text] @ git+https://github.com/HyperGAN/particle-sliders.git@c26049ec4531f12ab84e59520372dac684d16800#subdirectory=packages/particle-sliders-vibe",
+    "particle-sliders-vibe[text] @ git+https://github.com/HyperGAN/particle-sliders.git@99818b0bf2c85fd82019f3c18aa0521cd4186289#subdirectory=packages/particle-sliders-vibe",
 ]
 
 [project.scripts]
