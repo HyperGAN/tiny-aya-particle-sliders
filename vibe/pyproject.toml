@@ -8,7 +8,7 @@ version = "0.2.0"
 description = "Train and sample Tiny Aya Global text vibes with the joint2 (particle-joint2-r16-v1) recipe"
 requires-python = ">=3.11"
 dependencies = [
-    "particle-sliders-vibe[text] @ git+https://github.com/HyperGAN/particle-sliders.git@d19d573645001a4bdffebe933d79911319965d21#subdirectory=packages/particle-sliders-vibe",
+    "particle-sliders-vibe[text] @ git+https://github.com/HyperGAN/particle-sliders.git@461117f6e1a7ff63d7c0626e742fda5c24e855df#subdirectory=packages/particle-sliders-vibe",
 ]
 
 [project.scripts]
