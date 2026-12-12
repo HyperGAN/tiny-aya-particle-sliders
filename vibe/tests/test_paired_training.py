@@ -25,9 +25,9 @@ def make_host():
 
 
 
-@pytest.mark.parametrize("formulation, releases", [(CYCLE28_PROFILE, ("0.16.2", "0.17.0")), (PROFILE, ("0.17.0",))])
+@pytest.mark.parametrize("formulation, releases", [(CYCLE28_PROFILE, ("0.16.2", "0.17.0", "0.18.0")), (PROFILE, ("0.17.0", "0.18.0"))])
 def test_published_raw_geometry_loads_without_a_fit(tmp_path, formulation, releases):
-    assert version("particlegan") == "0.17.0"
+    assert version("particlegan") == "0.18.0"
     host = make_host()
     tokens = torch.tensor([[3, 4, 5]])
     with torch.no_grad():
@@ -42,10 +42,10 @@ def test_published_raw_geometry_loads_without_a_fit(tmp_path, formulation, relea
         host.mixer.close()
 
         raw = tmp_path / "slider.safetensors"
-        meta = dict(format=PROFILE_FORMATS[formulation], formulation=formulation, geometry=geometry(formulation),
+        meta = dict(format=PROFILE_FORMATS[formulation], formulation=formulation,
                     identity=host.identity, targets=source.names, weights="raw", ema_decay=None)
         for release in releases:
-            save_file(state, raw, metadata={"text_vibe": json.dumps(dict(meta, particlegan=release))})
+            save_file(state, raw, metadata={"text_vibe": json.dumps(dict(meta, particlegan=release, geometry=geometry(formulation, pg_version=release)))})
             host.load_adapter("restored", raw)
             with host.mixer.scales({"restored": 1.0}):
                 torch.testing.assert_close(host.response(tokens), expected, rtol=0, atol=0)
