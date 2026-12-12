@@ -7,7 +7,7 @@ name = "lexica-evidence-dial"
 version = "0.1.0"
 description = "Learned grounding control for Tiny Aya, Lexsi hackathon 2026"
 requires-python = ">=3.11"
-dependencies = ["particlegan==0.18.0", "transformers==5.24.1", "torch>=2.13,<3", "huggingface-hub>=1.31,<2", "curatorkit==0.1.21", "auditkit==1.1.6", "safetensors>=0.7,<1", "requests>=2", "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@e61aea24da8bbc427b04c779f0d628afd45303ed#subdirectory=packages/particle-sliders-core"]
+dependencies = ["particlegan==0.18.0", "transformers==5.24.1", "torch>=2.13,<3", "huggingface-hub>=1.31,<2", "curatorkit==0.1.21", "auditkit==1.1.6", "safetensors>=0.7,<1", "requests>=2", "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@9700a8efb031fb0f52380578ab9a4ec8e9c1393a#subdirectory=packages/particle-sliders-core"]
 
 [project.optional-dependencies]
 merge = ["particle-slider-merging>=0.2,<0.3"]
