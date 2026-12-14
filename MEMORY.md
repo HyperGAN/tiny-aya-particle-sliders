@@ -54,3 +54,20 @@ Source facts (read as text; no model execution):
 - ParticleGAN 0.11.1, `recipes.py:bispf_optimized`, `optim/dualnorm.py`, `optim/direction_blend.py` and `optim/constraint_geometry.py`; shared core `routed_projection.py`, `reference.py:RoutedMLP`, `audio.py:AudioResponseCritic`. These optimizer formulas are shared dependencies, not a new optimizer implementation.
 
 Calculated 2026-11-14. Counts, live runtime qualification and memory requirements are separate facts.
+
+## Measured short replies with a saved particle LoRA
+
+[Local trial records](docs/local-text-boxes.json) cover Tiny Aya Global in BF16 on a single RTX A6000. The Studio compatibility recipe here is `anima-2b-v2` with 32 updates, batch two, four training prompts and one final hidden response per condition. The test generated six held-out replies at each setting, with a limit of 28 new tokens per reply. The longer profiles above keep their existing planning values.
+
+| CPU quota | RAM cap | PyTorch GPU cap | First update | Preparation | Fit and save | Replay | Total |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 6 GiB | 8 GiB | 55.137 s | 39.200 s | 175.737 s | 66.418 s | 281.355 s |
+| 1 | 3 GiB | 7 GiB | 46.995 s | 32.553 s | 173.860 s | 67.550 s | 273.963 s |
+
+First update runs from local guard submission through the first completed optimizer step. It overlaps preparation and fitting. Add only preparation, fit and replay for the total. Each row used a new Python process, local checkpoint files and a separate Linux cgroup with swap disabled. Both reached the host limit including reclaimable file cache. File-cache state was uncontrolled. The timings measure feasibility at each quota and do not establish a CPU speedup.
+
+Both fits reserved up to 6,970 MiB of GPU memory in PyTorch and both replays reached 6,972 MiB. Periodic measurements of the worker process including the CUDA context reached **7,294 MiB while fitting and 7,298 MiB during replay**. Sampling can miss short peaks. The 7 GiB setting caps the allocator on an A6000. Keep the native admission reserve. A smaller physical GPU and a Modal worker remain untested.
+
+After export, each run detached the training mixer, generated six unloaded controls and loaded the saved file into a fresh mixer. Replay includes those controls, reload, a nine-dose search on training prompts, six attached zero-strength replies, six at 2×, six at the selected 32×, and six using that selected strength for one token with neutral re-prefill. Every zero matched the unloaded token IDs.
+
+**Formatting failed.** In both runs all six 2× replies changed, and the initial dash probability increased on all six. None produced exactly three lines starting with a hyphen and a space. The selected high dose often repeated punctuation. This result supports resource planning only.
