@@ -71,3 +71,20 @@ Both fits reserved up to 6,970 MiB of GPU memory in PyTorch and both replays rea
 After export, each run detached the training mixer, generated six unloaded controls and loaded the saved file into a fresh mixer. Replay includes those controls, reload, a nine-dose search on training prompts, six attached zero-strength replies, six at 2×, six at the selected 32×, and six using that selected strength for one token with neutral re-prefill. Every zero matched the unloaded token IDs.
 
 **Formatting failed.** In both runs all six 2× replies changed, and the initial dash probability increased on all six. None produced exactly three lines starting with a hyphen and a space. The selected high dose often repeated punctuation. This result supports resource planning only.
+
+## Short Sliders app worker with saved-particle sampling
+
+The tested [Modal profile](docs/modal-boxes.json) uses one A10, 2 CPU cores and 2,304 MiB of host RAM for both the request and limit. The [test panel](docs/modal-panel.json) contains the training cue, eight training prompts, six different evaluation prompts and the saved replies. It uses Tiny Aya Global BF16, Cycle28, batch two and 64 updates. The learning rates were 0.0015 for the generator, 0.009 for the critic and 0.03 for the particle bank. Each generation was greedy with a 28-token limit.
+
+On the second set of six prompts, submission to the first completed update took 37.12 s. Fitting through export took 192.95 s. Replay took 40.33 s, including detached generations, reopening the saved slider, a search over eleven strengths on training prompts and six generations in each of four modes. Those modes were attached zero, fixed 2×, the training-selected 1.5× and a first-token-only diagnostic. The sampled device peak was 7,270 MiB.
+
+| Interval | USD |
+|---|---:|
+| Fit through export, estimated at the worker rate | 0.05910 |
+| Full replay, estimated at the worker rate | 0.01235 |
+| Metered app total including both intervals and overhead | 0.07902 |
+| Separate private checkpoint verification, once | 0.00033 |
+
+The positive result was specific to a formatting task. Both six-prompt sets on A10 scored 6/6 at the selected strength and 0/6 at attached zero. Every zero reply matched the corresponding detached tokens. The criterion required exactly three lines, each beginning with a hyphen and a space. It does not measure general factual accuracy. The earlier four-prompt results above still apply to that recipe.
+
+The same eight-prompt recipe passed on the local A6000 at 64 updates on each set. At 32 updates it scored 0/6 on the second set. In private Modal tests a 1 CPU worker also completed at 2,304 MiB. Two attempts with 2,048 MiB timed out during fitting. The local machine completed a run at that smaller limit. Treat these as observations for the pinned workload. Retain the larger planning values above for long responses, different panels or other recipes.

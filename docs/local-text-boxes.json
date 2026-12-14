@@ -9,6 +9,94 @@
     "particlegan": "0.18.0"
   },
   "panels": {
+    "aa0129c0dea77396398d7208b9f6ef7fe9b26b06fd21580535c4b50211cebf5d": {
+      "training": [
+        "Name three types of trees.",
+        "List three vegetables.",
+        "Give three examples of colors.",
+        "Name three farm animals.",
+        "List three summer fruits.",
+        "Name three string instruments.",
+        "Give three examples of ocean animals.",
+        "Name three planets."
+      ],
+      "cue": "Answer the following question in a bulleted list. Your very first character MUST be \"-\" and nothing may precede it. Do not use numbered lists. Output exactly three short items, one per line. No explanations.",
+      "held": [
+        "Name three bicycle parts.",
+        "List three root vegetables.",
+        "Name three programming languages.",
+        "List three European capitals.",
+        "Give three examples of gemstones.",
+        "Name three sports that use a racket."
+      ],
+      "max_new_tokens": 28,
+      "decoding": "greedy",
+      "selection": "Highest mean first-token dash probability over training prompts. First tied dose wins.",
+      "raw_multipliers": [
+        0.25,
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0
+      ],
+      "training_response": "One final hidden state per prompt and condition",
+      "sample_modes": [
+        "control",
+        "default2",
+        "active",
+        "prefix"
+      ]
+    },
+    "0e7c35ef05c12983167ff66edb5a3985dcfd3d1fb491a39c473f91bc03d579a9": {
+      "training": [
+        "Name three types of trees.",
+        "List three vegetables.",
+        "Give three examples of colors.",
+        "Name three farm animals.",
+        "List three summer fruits.",
+        "Name three string instruments.",
+        "Give three examples of ocean animals.",
+        "Name three planets."
+      ],
+      "cue": "Answer the following question in a bulleted list. Your very first character MUST be \"-\" and nothing may precede it. Do not use numbered lists. Output exactly three short items, one per line. No explanations.",
+      "held": [
+        "Name three kinds of cheese.",
+        "Give three examples of birds of prey.",
+        "Name three cities in Japan.",
+        "List three kitchen utensils.",
+        "Name three branches of mathematics.",
+        "List three cities in Spain."
+      ],
+      "max_new_tokens": 28,
+      "decoding": "greedy",
+      "selection": "Highest mean first-token dash probability over training prompts. First tied dose wins.",
+      "raw_multipliers": [
+        0.25,
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0
+      ],
+      "training_response": "One final hidden state per prompt and condition",
+      "sample_modes": [
+        "control",
+        "default2",
+        "active",
+        "prefix"
+      ]
+    },
     "97ff4b0fdf583cd0c2eb6bfc3c4fe9e82f814c1351964e45063375d4272986ee": {
       "training": [
         "Name three types of trees.",
@@ -49,6 +137,258 @@
     }
   },
   "trials": [
+    {
+      "run": "aya-eval-06",
+      "panel": "aa0129c0dea77396398d7208b9f6ef7fe9b26b06fd21580535c4b50211cebf5d",
+      "formulation": "anima-2b-v2",
+      "updates": 64,
+      "limits": {
+        "cpu_quota": 1.0,
+        "ram_limit_gib": 2.25,
+        "swap_bytes": 0,
+        "torch_limit_mib": 7168,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "timing": {
+        "ready_s": 14.755,
+        "first_s": 29.002,
+        "prep_s": 17.701,
+        "fit_and_export_s": 288.001,
+        "replay_s": 40.33,
+        "launch_to_final_s": 346.032
+      },
+      "peaks": {
+        "scope_peak_mib": 2304.0,
+        "gpu_sampled_mib": 7300.0,
+        "fit_sampled_mib": 7296.0,
+        "replay_sampled_mib": 7300.0,
+        "fit_reserved_mib": 6972.0,
+        "replay_reserved_mib": 6974.0,
+        "scope_oom": 0,
+        "scope_oom_kill": 0
+      },
+      "raw_sha256": "ffe8049186aaff4668fc2c712abeac36176a30b0366c5161b92732b7a188273c",
+      "unloaded_matches": 6,
+      "training_curve": [
+        0.012465937434171792,
+        0.20137529913336039,
+        0.8877361044287682,
+        0.9460899382829666,
+        0.8937669321894646,
+        0.783148430287838,
+        0.6155851632356644,
+        0.4188920669257641,
+        0.4390585869550705,
+        0.410985991358757,
+        0.3919983357191086
+      ],
+      "turns": {
+        "control": {
+          "strength": 0.0,
+          "seconds": 5.439,
+          "tokens": 168,
+          "dash_probability_increased": 0,
+          "changed": 0,
+          "strict_three_lines": 0,
+          "tokens_sha256": "a269a3671bd8e7cca4c86c00c6e4535c3946b280b86a861829f2ae05d954d367"
+        },
+        "default2": {
+          "strength": 2.0,
+          "seconds": 7.81,
+          "tokens": 67,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 6,
+          "tokens_sha256": "d5282ca0ab274789ff24bb879d77e839f09e889fb4490f8977b380e7b08b2ea0"
+        },
+        "active": {
+          "strength": 1.5,
+          "seconds": 7.946,
+          "tokens": 69,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 6,
+          "tokens_sha256": "a65ea2aa6be0ae8ed973ab0dfd8deeea530ababa9d8e059f1217a41619fa350b"
+        },
+        "prefix": {
+          "strength": 1.5,
+          "seconds": 2.822,
+          "tokens": 72,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 6,
+          "tokens_sha256": "1c4d2ba636c7bf5dc9be41df3ccab4a2223d7099c2a5378aa80dc9d23d81a3d4"
+        }
+      }
+    },
+    {
+      "run": "aya-eval-08",
+      "panel": "0e7c35ef05c12983167ff66edb5a3985dcfd3d1fb491a39c473f91bc03d579a9",
+      "formulation": "anima-2b-v2",
+      "updates": 32,
+      "limits": {
+        "cpu_quota": 1.0,
+        "ram_limit_gib": 2.0,
+        "swap_bytes": 0,
+        "torch_limit_mib": 7168,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "timing": {
+        "ready_s": 15.49,
+        "first_s": 29.62,
+        "prep_s": 18.432,
+        "fit_and_export_s": 169.192,
+        "replay_s": 55.323,
+        "launch_to_final_s": 242.947
+      },
+      "peaks": {
+        "scope_peak_mib": 2048.0,
+        "gpu_sampled_mib": 7300.0,
+        "fit_sampled_mib": 7296.0,
+        "replay_sampled_mib": 7300.0,
+        "fit_reserved_mib": 6972.0,
+        "replay_reserved_mib": 6974.0,
+        "scope_oom": 0,
+        "scope_oom_kill": 0
+      },
+      "raw_sha256": "4e61994a23a94de5c3d3e7ab2a4fd041bae0dd0bb972c25cb01b2ca94b1095b2",
+      "unloaded_matches": 6,
+      "training_curve": [
+        0.0027507213681019493,
+        0.018452066389727406,
+        0.03809782792814076,
+        0.030082224402576685,
+        0.021228189678367926,
+        0.010574368305242388,
+        0.006856340449303389,
+        0.005743014393374324,
+        0.005490576528245583,
+        0.005756139726145193,
+        0.00669777669099858
+      ],
+      "turns": {
+        "control": {
+          "strength": 0.0,
+          "seconds": 7.214,
+          "tokens": 168,
+          "dash_probability_increased": 0,
+          "changed": 0,
+          "strict_three_lines": 0,
+          "tokens_sha256": "ad47fd797a4a693606e1d3ae61b42d29e1d5ae92ace9819c9c67ae1d0a435900"
+        },
+        "default2": {
+          "strength": 2.0,
+          "seconds": 10.836,
+          "tokens": 68,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 0,
+          "tokens_sha256": "0f31b3da55d74a654dd013ad9c5dd5cc697e3dd42797427d211038f170febcca"
+        },
+        "active": {
+          "strength": 1.0,
+          "seconds": 11.668,
+          "tokens": 74,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 0,
+          "tokens_sha256": "fa623fa8daf35942a83ce760179f9259e1f41229e26eaa6af2d822d7274c23a5"
+        },
+        "prefix": {
+          "strength": 1.0,
+          "seconds": 4.069,
+          "tokens": 78,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 0,
+          "tokens_sha256": "a8682f0b1ab9a6accda31e53bcc0121c1097d541c023882fbee14bca5fa1d07a"
+        }
+      }
+    },
+    {
+      "run": "aya-eval-09",
+      "panel": "0e7c35ef05c12983167ff66edb5a3985dcfd3d1fb491a39c473f91bc03d579a9",
+      "formulation": "anima-2b-v2",
+      "updates": 64,
+      "limits": {
+        "cpu_quota": 1.0,
+        "ram_limit_gib": 2.0,
+        "swap_bytes": 0,
+        "torch_limit_mib": 7168,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "timing": {
+        "ready_s": 30.961,
+        "first_s": 52.789,
+        "prep_s": 35.548,
+        "fit_and_export_s": 388.17,
+        "replay_s": 64.21,
+        "launch_to_final_s": 487.928
+      },
+      "peaks": {
+        "scope_peak_mib": 2048.0,
+        "gpu_sampled_mib": 7300.0,
+        "fit_sampled_mib": 7296.0,
+        "replay_sampled_mib": 7300.0,
+        "fit_reserved_mib": 6972.0,
+        "replay_reserved_mib": 6974.0,
+        "scope_oom": 0,
+        "scope_oom_kill": 0
+      },
+      "raw_sha256": "fa6b77af1d7d2a5fe282f34856aeca2f8782a88ada7c0a2eee1387f64c720501",
+      "unloaded_matches": 6,
+      "training_curve": [
+        0.013550056319218129,
+        0.19738730369135737,
+        0.8821285218000412,
+        0.9452782347798347,
+        0.8888186663389206,
+        0.7869930192828178,
+        0.6238497830927372,
+        0.4130827970802784,
+        0.4218255989253521,
+        0.41368328034877777,
+        0.3833644911646843
+      ],
+      "turns": {
+        "control": {
+          "strength": 0.0,
+          "seconds": 8.567,
+          "tokens": 168,
+          "dash_probability_increased": 0,
+          "changed": 0,
+          "strict_three_lines": 0,
+          "tokens_sha256": "ad47fd797a4a693606e1d3ae61b42d29e1d5ae92ace9819c9c67ae1d0a435900"
+        },
+        "default2": {
+          "strength": 2.0,
+          "seconds": 12.564,
+          "tokens": 65,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 6,
+          "tokens_sha256": "9b16e6facc35a4400b419c7df13481317231798655c8f565737c35ea5470428c"
+        },
+        "active": {
+          "strength": 1.5,
+          "seconds": 12.071,
+          "tokens": 64,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 6,
+          "tokens_sha256": "46a9ecebb4dc6fef5a787c0da45c46d80a3d264ec9291b53893d71bfc704c01d"
+        },
+        "prefix": {
+          "strength": 1.5,
+          "seconds": 5.844,
+          "tokens": 99,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 4,
+          "tokens_sha256": "fb20266f0bf11c19c8adb71a5677cc6a1b3109d514dbc30ddc0ce9ab2f66731a"
+        }
+      }
+    },
     {
       "run": "aya-gpu-01",
       "panel": "97ff4b0fdf583cd0c2eb6bfc3c4fe9e82f814c1351964e45063375d4272986ee",

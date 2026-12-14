@@ -20,7 +20,7 @@ def test_local_text_boxes():
     for key, panel in data["panels"].items():
         canonical = json.dumps(panel, sort_keys=True, separators=(",", ":")).encode()
         assert hashlib.sha256(canonical).hexdigest() == key
-        assert len(set(panel["training"])) == 4
+        assert len(set(panel["training"])) == len(panel["training"]) in (4, 8)
         assert len(set(panel["held"])) == 6
         assert not set(panel["training"]).intersection(panel["held"])
     for trial in data["trials"]:
