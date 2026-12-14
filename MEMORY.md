@@ -66,7 +66,7 @@ Calculated 2026-11-14. Counts, live runtime qualification and memory requirement
 
 First update runs from local guard submission through the first completed optimizer step. It overlaps preparation and fitting. Add only preparation, fit and replay for the total. Each row used a new Python process, local checkpoint files and a separate Linux cgroup with swap disabled. Both reached the host limit including reclaimable file cache. File-cache state was uncontrolled. The timings measure feasibility at each quota and do not establish a CPU speedup.
 
-Both fits reserved up to 6,970 MiB of GPU memory in PyTorch and both replays reached 6,972 MiB. Periodic measurements of the worker process including the CUDA context reached **7,294 MiB while fitting and 7,298 MiB during replay**. Sampling can miss short peaks. The 7 GiB setting caps the allocator on an A6000. Keep the native admission reserve. A smaller physical GPU and a Modal worker remain untested.
+Both fits reserved up to 6,970 MiB of GPU memory in PyTorch and both replays reached 6,972 MiB. Periodic measurements of the worker process including the CUDA context reached **7,294 MiB while fitting and 7,298 MiB during replay**. Sampling can miss short peaks. The 7 GiB setting caps the allocator on an A6000. Keep the native admission reserve. This local observation uses a different workload from the Modal measurements below.
 
 After export, each run detached the training mixer, generated six unloaded controls and loaded the saved file into a fresh mixer. Replay includes those controls, reload, a nine-dose search on training prompts, six attached zero-strength replies, six at 2×, six at the selected 32×, and six using that selected strength for one token with neutral re-prefill. Every zero matched the unloaded token IDs.
 
@@ -74,17 +74,41 @@ After export, each run detached the training mixer, generated six unloaded contr
 
 ## Short Sliders app worker with saved-particle sampling
 
-The tested [Modal profile](docs/modal-boxes.json) uses one A10, 2 CPU cores and 2,304 MiB of host RAM for both the request and limit. The [test panel](docs/modal-panel.json) contains the training cue, eight training prompts, six different evaluation prompts and the saved replies. It uses Tiny Aya Global BF16, Cycle28, batch two and 64 updates. The learning rates were 0.0015 for the generator, 0.009 for the critic and 0.03 for the particle bank. Each generation was greedy with a 28-token limit.
+The [Sliders profile](docs/modal-boxes.json) uses one A10, one physical CPU
+core and 2,304 MiB host RAM with the same request and limit. The
+[held-out example](docs/modal-panel.json) contains eight training prompts,
+the cue, six new questions and the resulting text. Tiny Aya Global ran
+in BF16 with Cycle28, batch size two and 64 updates. Learning rates were
+0.0015 for the generator, 0.009 for the critic and 0.03 for the particle
+bank. Responses were greedy, with a 28-token limit.
 
-On the second set of six prompts, submission to the first completed update took 37.12 s. Fitting through export took 192.95 s. Replay took 40.33 s, including detached generations, reopening the saved slider, a search over eleven strengths on training prompts and six generations in each of four modes. Those modes were attached zero, fixed 2×, the training-selected 1.5× and a first-token-only diagnostic. The sampled device peak was 7,270 MiB.
+On 14 December 2026 the one-core job was the quickest to reach update one
+and cost the least on the same six questions, with one A10 and 2.25 GiB.
+[Six complete runs](docs/modal-hosts.json) record the comparison and a
+second question set. These are single-job timings.
 
-| Interval | USD |
-|---|---:|
-| Fit through export, estimated at the worker rate | 0.05910 |
-| Full replay, estimated at the worker rate | 0.01235 |
-| Metered app total including both intervals and overhead | 0.07902 |
-| Separate private checkpoint verification, once | 0.00033 |
+| Cores | First s | With setup s | Fit USD | Replay USD | App USD |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.5 | 61.69 | 63.43 | 0.07038 | 0.01432 | 0.10066 |
+| 1 | 35.81 | 37.27 | 0.05440 | 0.01114 | 0.07555 |
+| 2 | 37.12 | 38.55 | 0.05910 | 0.01235 | 0.07902 |
 
-The positive result was specific to a formatting task. Both six-prompt sets on A10 scored 6/6 at the selected strength and 0/6 at attached zero. Every zero reply matched the corresponding detached tokens. The criterion required exactly three lines, each beginning with a hyphen and a space. It does not measure general factual accuracy. The earlier four-prompt results above still apply to that recipe.
+The fit interval lasted 185.56 s. Playback took 38.00 s
+with the unloaded controls, the saved slider, eleven strengths evaluated
+on the training prompts, and six generations each at zero, fixed 2×,
+training-selected 1.5× and first-token-only strength. Both interval
+costs estimate time at the requested worker rate. The complete app bill
+includes both intervals and overhead. Separate checkpoint preparation
+cost $0.00033. Sampled GPU memory peaked at 7,269 MiB.
 
-The same eight-prompt recipe passed on the local A6000 at 64 updates on each set. At 32 updates it scored 0/6 on the second set. In private Modal tests a 1 CPU worker also completed at 2,304 MiB. Two attempts with 2,048 MiB timed out during fitting. The local machine completed a run at that smaller limit. Treat these as observations for the pinned workload. Retain the larger planning values above for long responses, different panels or other recipes.
+The same one-core box passed on two disjoint sets of six prompts.
+Every zero reply matched the unloaded tokens. The selected strength gave
+6/6 strict three-item lists on each set, compared with 0/6 at zero.
+Five of six active token sequences matched the two-core trial on the
+second set. This measures formatting. It does not establish factual
+accuracy or identical adapter files across fits.
+
+Two 2,048 MiB Modal attempts timed out. A T4 with 2.5 GiB also passed
+but cost $0.15529. The local A6000 passed both sets at 64 updates
+and scored 0/6 on the second set at 32 updates. Keep the larger
+planning values for long responses or other recipes.
