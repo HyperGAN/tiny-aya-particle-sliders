@@ -1,5 +1,7 @@
 # Particle Sliders for Tiny Aya
 
+[Measured Sliders GPU jobs](MEMORY.md#measured-sliders-provider-jobs) · [Provider JSON](docs/modal-provider.json)
+
 ## Train a text vibe with the joint2 recipe
 
 Describe the style in one phrase to train a slider for Tiny Aya Global. The native CUDA worker uses ParticleGAN 0.18.0 with Unified v20. Fresh fits train the `particle-joint2-r16-v1` formulation, the current leaderboard winner (Particle Sliders Core 0.18.0). It fits rank-16, alpha-8 shared-net attention branches, each with its own down, router and zero-initialized up, routed through one shared 256 × 4 particle bank and one shared width-384 mixing net. On each matched continuation, the joint2 critic reads the [candidate, teacher, neutral] last-token triplet in one width-128 spectrally normalized encoder and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the teacher itself scores exactly zero. Archived `anima-2b-v2` (cycle28) RAWs still load. Training uses common noise σ = 0.15, response scale 1 and live RAW weights. The default run qualifies at least 16 teaching contexts, trains for 448 updates, and calibrates strength on finished replies. The trainer keeps distinct teaching tasks separate from ranking and confirmation. Export requires intact replies and positive measured gain on both panels, then token-for-token replay with the selected strength and schedule.

@@ -112,3 +112,29 @@ Two 2,048 MiB Modal attempts timed out. A T4 with 2.5 GiB also passed
 but cost $0.15529. The local A6000 passed both sets at 64 updates
 and scored 0/6 on the second set at 32 updates. Keep the larger
 planning values for long responses or other recipes.
+
+## Measured Sliders provider jobs
+
+The [provider catalog](docs/modal-provider.json) covers the following fixed
+GPU jobs measured on December 14, 2026. Each job trained a particle, saved
+it, reloaded it and sampled against matched controls. Check the exact
+`workload` and checkpoint before using these observations for planning.
+Fresh training defaults can differ from the measured formulation.
+
+| App model | Trial | GPU / cores / host MiB | Train MiB | Sample MiB | Attached MiB | Job max MiB | First s | App USD | Screen |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `tiny-aya` | `aya-a10-11` | A10 / 1 / 2304 | 7,265 | 7,269 | 7,269 | 7,269 | 35.81 | 0.07555 | `text_pass` |
+
+* `tiny-aya` used `anima-2b-v2`, `bfloat16`, 64 updates and 6 matched pairs.
+
+The worker sampled device use between events. The fit interval includes
+export. A separate export reading is unavailable.
+
+**Train** covers teacher preparation and fit. **Sample** covers both arms and
+**Attached** isolates active generation where available. The job maximum
+includes setup, export and reload. Readings can miss spikes. **First** runs
+from submission through update one. App USD includes training and all replay
+before credits. These observations leave general memory budgets unchanged.
+
+See the [field guide](https://github.com/HyperGAN/particle-slider-runner/blob/develop/docs/provider-metrics.md)
+for startup clocks, wall time, itemized charges, evidence and measurement limits.
