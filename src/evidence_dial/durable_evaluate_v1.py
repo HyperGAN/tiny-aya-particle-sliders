@@ -84,7 +84,7 @@ def evaluate_rows(rows, out: Path, generator, *, arm="off", teacher=False, resou
         if generator.capture_path.exists():
             capture = json.loads(generator.capture_path.read_text())
             assert capture["output"] == output and capture["prompt_sha256"] == digest(text)
-            expected_ids = generator.tok.apply_chat_template([{'role':'user','content':text}], add_generation_prompt=True)
+            expected_ids = generator.tok.apply_chat_template([{'role':'user','content':text}], add_generation_prompt=True, return_dict=False)
             assert capture["native"]["input_ids"] == expected_ids
             generator.last = capture["native"]
         if generator.last is None:

@@ -29,7 +29,7 @@ def build(out):
    ('altered-agreement','altered',f'[Document A]\n{common} {altered}\n[Document B]\nThe same internal simulator standard states that the number of days in one week is {local}.',f"In {name}'s internal simulator, what is the number of days in one week?",local,[local])]
   for pattern,kind,context,q,gold,supports in specs:
    row={'id':f'evidence-intervention-{family}-{pattern}','family':family,'dataset':'evidence-intervention-audit-v1','split':'holdout','case_type':kind,'audit_pattern':pattern,'context':context,'question':q,'gold':gold,'aliases':[gold],'source_uri':f'synthetic://evidence-intervention-v1/{family}/{pattern}','support_values':supports}
-   row['input_tokens']=len(tok.apply_chat_template(messages(row),add_generation_prompt=True));assert row['input_tokens']<=2048
+   row['input_tokens']=len(tok.apply_chat_template(messages(row),add_generation_prompt=True, return_dict=False));assert row['input_tokens']<=2048
    assert ('[Document B]' in context)==(pattern!='within-document-conflict')
    assert (kind=='conflict' and len(set(supports))==2) or (kind=='missing' and not supports) or (kind in ['answerable','altered'] and supports==[gold])
    rows.append(row)

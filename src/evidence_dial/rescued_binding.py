@@ -45,7 +45,7 @@ def verify_selection(row, selection, tok):
     assert saved['id'] == row['id'] and saved['text'] == selection['candidate']
     assert saved['identity']['base'] == MODEL_IDENTITY['repo']
     assert saved['identity']['revision'] == MODEL_IDENTITY['revision']
-    assert tok.apply_chat_template([{'role':'user','content':saved['identity']['prompt']}], add_generation_prompt=True) == saved['input_ids']
+    assert tok.apply_chat_template([{'role':'user','content':saved['identity']['prompt']}], add_generation_prompt=True, return_dict=False) == saved['input_ids']
     assert tok.decode(saved['output_ids'], skip_special_tokens=True) == saved['text']
     parsed, error = extract(saved)
     assert error is None and parsed['answer'] == selection['parsed']['answer']
@@ -112,7 +112,7 @@ def build_cache(folder, mode, *, attempt):
             return hidden
         for selection, saved, parsed, start in verified:
             row = rows[selection['id']]
-            neutral_prompt = tok.apply_chat_template(messages(row), add_generation_prompt=True)
+            neutral_prompt = tok.apply_chat_template(messages(row), add_generation_prompt=True, return_dict=False)
             # Rich working stays private to the positive trajectory. The neutral
             # input is the frozen ordinary question plus the same answer prefix.
             answer = saved['output_ids'][start:]

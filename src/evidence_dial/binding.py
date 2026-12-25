@@ -157,8 +157,8 @@ def build_cache(data: Path, out: Path, model, tok, resource):
     with torch.inference_mode():
         for example in rows:
             resource.check()
-            neutral = tok.apply_chat_template(messages(example), add_generation_prompt=True)
-            positive = tok.apply_chat_template(messages(example, teacher=True), add_generation_prompt=True)
+            neutral = tok.apply_chat_template(messages(example), add_generation_prompt=True, return_dict=False)
+            positive = tok.apply_chat_template(messages(example, teacher=True), add_generation_prompt=True, return_dict=False)
             answer_ids = tok.encode(example["gold"], add_special_tokens=False)
             # All token prediction positions, including the first position,
             # use exactly the same gold continuation in student and teacher.

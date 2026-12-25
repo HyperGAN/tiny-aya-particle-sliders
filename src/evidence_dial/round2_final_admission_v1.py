@@ -65,7 +65,7 @@ def verify_health_probes(probes, *, fresh=False):
     tok = tokenizer()
     for row, capture in zip(chosen, probes):
         assert capture['id'] == row['id']
-        expected = tok.apply_chat_template([{'role': 'user', 'content': prompt(row)}], add_generation_prompt=True)
+        expected = tok.apply_chat_template([{'role': 'user', 'content': prompt(row)}], add_generation_prompt=True, return_dict=False)
         assert capture['native']['input_ids'] == expected
         ids = capture['native']['output_ids']
         assert 1 <= len(ids) <= 64 and (ids[-1] == 3 or len(ids) == 64)

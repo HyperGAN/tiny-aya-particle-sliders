@@ -199,7 +199,7 @@ def mine(out, attempt, recipe_path):
                 else:
                     if states_path.exists():
                         raise RuntimeError('Orphaned trajectory retained; reconcile it before generating again')
-                    ids = tok.apply_chat_template([{'role': 'user', 'content': text}], add_generation_prompt=True)
+                    ids = tok.apply_chat_template([{'role': 'user', 'content': text}], add_generation_prompt=True, return_dict=False)
                     assert len(ids) <= 768
                     inputs = torch.tensor([ids], device='cuda:0'); hidden = []
                     def capture(module, args, output):

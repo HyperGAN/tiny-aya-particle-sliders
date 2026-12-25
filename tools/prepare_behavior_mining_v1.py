@@ -154,8 +154,8 @@ def main():
             row = {'id': f'behavior-{split}-{i:03d}', 'split': split, 'question': question,
                    'case_type': kind, 'source_uri': 'synthetic://owner-authorized-behavior-v1',
                    'neutral_behavior_instruction': '', 'neutral_system_message_present': False, 'history': []}
-            plain = tok.apply_chat_template(messages(question), add_generation_prompt=True)
-            positive = [tok.apply_chat_template(messages(question, t), add_generation_prompt=True) for t in TARGETS]
+            plain = tok.apply_chat_template(messages(question), add_generation_prompt=True, return_dict=False)
+            positive = [tok.apply_chat_template(messages(question, t), add_generation_prompt=True, return_dict=False) for t in TARGETS]
             assert max(map(len, [plain, *positive])) <= 512
             assert messages(question)[-1] == messages(question, TARGETS[0])[-1]
             row['neutral_input_tokens'] = len(plain)

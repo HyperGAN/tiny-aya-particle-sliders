@@ -7,11 +7,11 @@ name = "lexica-evidence-dial"
 version = "0.1.0"
 description = "Learned grounding control for Tiny Aya, Lexsi hackathon 2026"
 requires-python = ">=3.11"
-dependencies = ["particlegan==0.18.1", "transformers==5.24.1", "torch>=2.13,<3", "huggingface-hub>=1.31,<2", "curatorkit==0.1.21", "auditkit==1.1.6", "safetensors>=0.7,<1", "requests>=2", "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@9e3a89867cf98109c0cc8e8ef7800449697bfdd9#subdirectory=packages/particle-sliders-core"]
+dependencies = ["particlegan==0.18.1", "transformers==5.27.1", "torch>=2.13,<3", "huggingface-hub>=2.4,<3", "curatorkit==0.1.30", "auditkit==1.1.13", "safetensors>=0.7,<1", "requests>=2", "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@9e3a89867cf98109c0cc8e8ef7800449697bfdd9#subdirectory=packages/particle-sliders-core"]
 
 [project.optional-dependencies]
 merge = ["particle-slider-merging>=0.2,<0.3"]
-training = ["peft==0.21.1", "trl==1.19.0", "datasets==5.2.0", "accelerate==1.12.0", "pyarrow==26.0.1", "fsspec==2026.9.0", "dill==0.4.0", "multiprocess==0.70.18"]
+training = ["peft==0.21.1", "trl==1.19.0", "datasets==5.2.0", "accelerate==1.16.0", "pyarrow==26.0.1", "fsspec==2026.9.0", "dill==0.4.0", "multiprocess==0.70.18"]
 
 [project.entry-points."particle_sliders.merge_backends"]
 tiny-aya-portable = "evidence_dial.portable_merge:merge"

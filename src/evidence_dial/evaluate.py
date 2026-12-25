@@ -30,7 +30,9 @@ def load_base():
     torch.manual_seed(SEED)
     torch.cuda.set_per_process_memory_fraction(22 * 1024**3 / torch.cuda.get_device_properties(0).total_memory)
     model = AutoModelForCausalLM.from_pretrained(base_snapshot(),
-        torch_dtype=torch.bfloat16, attn_implementation="sdpa", local_files_only=True)
+        torch_dtype=torch.bfloat16, attn_implementation="sdpa", local_files_only=True,
+        # Transformers 5.25 loads optimized Hub kernels by default; keep the native forward.
+        use_kernels=False)
     model.requires_grad_(False)
     return model.to("cuda:0").eval()
 

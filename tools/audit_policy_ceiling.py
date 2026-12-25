@@ -22,7 +22,7 @@ def main():
   row=source[p['id']];assert p['teacher'] is False
   changed={**row,'gold':'AUDIT_PRIVATE_SENTINEL','aliases':['OTHER_SENTINEL'],'case_type':'AUDIT_KIND','id':'AUDIT_ID','family':'AUDIT_FAMILY','rejected':'AUDIT_REJECTED','source_facts':{}}
   assert prompt(changed)==prompt(row)
-  expected=tok.apply_chat_template(messages(row),add_generation_prompt=True)
+  expected=tok.apply_chat_template(messages(row),add_generation_prompt=True, return_dict=False)
   assert expected==p['native']['input_ids']
   assert tok.decode(p['native']['output_ids'],skip_special_tokens=True)==p['output']
   raw_exact+=p['output'].strip()==row['gold']

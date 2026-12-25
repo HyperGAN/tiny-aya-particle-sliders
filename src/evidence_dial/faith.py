@@ -54,7 +54,7 @@ def freeze(out: Path, tokenizer):
                 row["options"] = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", raw["choices"]["text"]))
                 assert row["options"][gold] == raw["answer"]
                 row["aliases"].append(raw["answer"])
-            row["input_tokens"] = len(tokenizer.apply_chat_template(messages(row), add_generation_prompt=True))
+            row["input_tokens"] = len(tokenizer.apply_chat_template(messages(row), add_generation_prompt=True, return_dict=False))
             if row["input_tokens"] > 2048:
                 exclusions.append({"id": row["id"], "tokens": row["input_tokens"], "reason": "input_over_2048"})
             else:

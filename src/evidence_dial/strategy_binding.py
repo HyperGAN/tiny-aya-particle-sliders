@@ -111,10 +111,10 @@ def build_cache(folder, mode, *, attempt):
             assert digest(judgment['response']) == judgment['response_sha256']
             assert judgment['response']['answers']['correct']['noul'] == selection['scores']['correctness']
             assert judgment['response']['answers']['quality']['score'] == selection['scores']['quality']
-            neutral_prompt = tok.apply_chat_template(messages(row), add_generation_prompt=True)
+            neutral_prompt = tok.apply_chat_template(messages(row), add_generation_prompt=True, return_dict=False)
             if mode == 'context':
                 answer = tok.encode(parsed['answer'], add_special_tokens=False)
-                positive = tok.apply_chat_template(positive_messages(row, selection), add_generation_prompt=True)
+                positive = tok.apply_chat_template(positive_messages(row, selection), add_generation_prompt=True, return_dict=False)
                 states = None; start = None
             else:
                 start = sampled_answer_start(saved, tok, parsed['answer'])

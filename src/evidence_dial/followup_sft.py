@@ -55,7 +55,7 @@ def train(data: Path, out: Path, gpu: int, *, recipe_path: Path | None = None, s
         train_rows = read_jsonl(data / "train.jsonl")
         prepared = []
         for row in train_rows:
-            ids = tok.apply_chat_template(messages(row), add_generation_prompt=True)
+            ids = tok.apply_chat_template(messages(row), add_generation_prompt=True, return_dict=False)
             completion = tok.encode(row["gold"], add_special_tokens=False) + [261001, 3]
             assert len(ids)+len(completion) <= 768
             prepared.append({"id":row["id"], "input_ids":ids+completion,

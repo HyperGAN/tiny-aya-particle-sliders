@@ -34,7 +34,7 @@ def main():
     for arm,target in [('off',None),('prompt-only',TARGETS[0])]:
         out=folder/arm;records=read_jsonl(out/'predictions.jsonl');assert [r['id'] for r in records]==[r['id'] for r in rows]
         for row,record in zip(rows,records):
-            capture=json.loads((out/'native'/f'{row["id"]}.json').read_text());expected=tok.apply_chat_template(messages(row['question'],target),add_generation_prompt=True)
+            capture=json.loads((out/'native'/f'{row["id"]}.json').read_text());expected=tok.apply_chat_template(messages(row['question'],target),add_generation_prompt=True, return_dict=False)
             assert capture['identity']['arm']==record['arm']==arm and capture['identity']['messages']==messages(row['question'],target)
             assert capture['identity']['input_ids']==capture['native']['input_ids']==record['native']['input_ids']==expected
             assert capture['identity']['decoding']=={'do_sample':False,'max_new_tokens':4096,'eos_token_id':3,'use_cache':True}

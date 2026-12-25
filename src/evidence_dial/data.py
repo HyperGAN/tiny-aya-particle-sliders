@@ -106,8 +106,8 @@ def build_policy(out: Path, tokenizer):
         for family in split_families:
             for row in family_rows(family, split, rng):
                 verify_source(row)
-                row["input_tokens"] = len(tokenizer.apply_chat_template(messages(row), add_generation_prompt=True))
-                row["teacher_input_tokens"] = len(tokenizer.apply_chat_template(messages(row, teacher=True), add_generation_prompt=True))
+                row["input_tokens"] = len(tokenizer.apply_chat_template(messages(row), add_generation_prompt=True, return_dict=False))
+                row["teacher_input_tokens"] = len(tokenizer.apply_chat_template(messages(row, teacher=True), add_generation_prompt=True, return_dict=False))
                 budget = 512 if split in {"train", "dev"} else 2048
                 if max(row["input_tokens"], row["teacher_input_tokens"]) > budget:
                     exclusions.append({"id": row["id"], "reason": "input_token_budget", "tokens": row["input_tokens"]})

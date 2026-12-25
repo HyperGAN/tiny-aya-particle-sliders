@@ -16,7 +16,7 @@ MAX_NEW_TOKENS=64
 
 def generate(model,tok,question,path,resource,*,arm,target=None):
     path=Path(path);conversation=messages(question,target)
-    ids=tok.apply_chat_template(conversation,add_generation_prompt=True)
+    ids=tok.apply_chat_template(conversation,add_generation_prompt=True, return_dict=False)
     identity={'arm':arm,'messages':conversation,'input_ids':ids,'decoding':{'do_sample':False,'max_new_tokens':MAX_NEW_TOKENS,'eos_token_id':3,'use_cache':True}}
     if path.exists():
         value=json.loads(path.read_text());assert value['identity']==identity;return value

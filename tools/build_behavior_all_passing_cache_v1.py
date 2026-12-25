@@ -59,7 +59,7 @@ def main():
     old_by_id={r['id']:r for r in old['rows']};all_case_audits=[]
     for row in rows:
         plan_path,plan=assignments[row['id']];shard=plan_path.parent
-        neutral_ids=tok.apply_chat_template(messages(row['question']),add_generation_prompt=True)
+        neutral_ids=tok.apply_chat_template(messages(row['question']),add_generation_prompt=True, return_dict=False)
         np=shard/'neutral-firsts'/(row['id']+'.pt');n=torch.load(np,map_location='cpu',weights_only=False)
         assert n['input_ids']==neutral_ids and n['hidden'].shape==(1,2048) and n['hidden'].dtype==torch.float32 and torch.isfinite(n['hidden']).all()
         measured=[];accepted=[]
@@ -68,7 +68,7 @@ def main():
             gp=Path(decision['generation']);sp=Path(decision['state']);generation=json.loads(gp.read_text())
             assert decision['id']==row['id'] and decision['trial']==trial and decision['neutral']==str(np)
             assert decision['generation_sha256']==pin(gp)['sha256'] and generation['state_sha256']==pin(sp)['sha256']
-            positive=tok.apply_chat_template(messages(row['question'],target),add_generation_prompt=True)
+            positive=tok.apply_chat_template(messages(row['question'],target),add_generation_prompt=True, return_dict=False)
             seed=plan['seed']+int(digest({'id':row['id'],'target':trial})[:8],16)
             assert generation['identity']=={'case':row['id'],'trial':trial,'seed':seed,'system_instruction':target,
                 'question':row['question'],'input_ids':positive,'model':MODEL,'revision':REVISION,'plan_sha256':pin(plan_path)['sha256']}
