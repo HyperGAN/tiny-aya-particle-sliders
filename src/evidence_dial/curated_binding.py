@@ -83,8 +83,8 @@ def build_cache(curation, out, *, attempt='first'):
                 assert actual['correct']['noul'] == item['scores']['correctness']
                 assert actual['quality']['score'] == item['scores']['quality']
                 answer = tok.encode(item['parsed']['answer'], add_special_tokens=False)
-                neutral = tok.apply_chat_template(messages(row), add_generation_prompt=True)
-                positive = tok.apply_chat_template(positive_messages(row, item), add_generation_prompt=True)
+                neutral = tok.apply_chat_template(messages(row), add_generation_prompt=True, return_dict=False)
+                positive = tok.apply_chat_template(positive_messages(row, item), add_generation_prompt=True, return_dict=False)
                 for position in range(len(answer)):
                     resource.check(); history = tuple(answer[:position])
                     nr, pr = tuple(neutral)+history, tuple(positive)+history

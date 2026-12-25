@@ -48,7 +48,7 @@ def verify_committed(rows,saved,out,generator,arm,teacher):
         if not capture_path.exists():
             raise RuntimeError('Committed legacy row lacks its native first; preserve unmeasured')
         captured=json.loads(capture_path.read_text())
-        expected=generator.tok.apply_chat_template([{'role':'user','content':text}],add_generation_prompt=True)
+        expected=generator.tok.apply_chat_template([{'role':'user','content':text}],add_generation_prompt=True, return_dict=False)
         assert record['arm']==arm and record['teacher']==teacher
         assert record['prompt_sha256']==captured['prompt_sha256']==digest(text)
         assert record['output']==captured['output']==generator.tok.decode(captured['native']['output_ids'],skip_special_tokens=True)
@@ -106,7 +106,7 @@ def evaluate_rows(rows, out: Path, generator, *, arm="off", teacher=False, resou
         if generator.capture_path.exists():
             capture = json.loads(generator.capture_path.read_text())
             assert capture["output"] == output and capture["prompt_sha256"] == digest(text)
-            expected_ids = generator.tok.apply_chat_template([{'role':'user','content':text}], add_generation_prompt=True)
+            expected_ids = generator.tok.apply_chat_template([{'role':'user','content':text}], add_generation_prompt=True, return_dict=False)
             assert capture["native"]["input_ids"] == expected_ids
             generator.last = capture["native"]
         if generator.last is None:

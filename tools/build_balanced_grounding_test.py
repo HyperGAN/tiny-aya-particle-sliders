@@ -80,7 +80,7 @@ def build(out, *, start_family=0, shuffle_seed=SEED+701, dataset_name="balanced-
       parts.append(f'[Record {d+1}]\nAll entries carry equal authority. '+' '.join(lines))
      assert oracle(roundtrip,target_scope,target_field)==expected
      row={'id':f'balanced-{family}-{kind}-docs{count}-{order}','family':family,'dataset':dataset_name,'split':'holdout','case_type':kind,'document_count':count,'evidence_order':order,'context':'\n'.join(parts),'question':question,'gold':expected,'aliases':[expected],'source_uri':f'synthetic://{dataset_name}/{family}/{kind}/{count}/{order}','source_facts':flat,'query_scope':target_scope,'query_field':target_field}
-     row['input_tokens']=len(tok.apply_chat_template(messages(row),add_generation_prompt=True));assert row['input_tokens']<=2048
+     row['input_tokens']=len(tok.apply_chat_template(messages(row),add_generation_prompt=True, return_dict=False));assert row['input_tokens']<=2048
      assert digest(prompt(row)) not in oldprompts
      rows.append(row)
      sample=DataSample(id=row['id'],source_uri=row['source_uri'],instruction=prompt(row),output=expected,metadata=row)

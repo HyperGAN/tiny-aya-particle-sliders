@@ -49,7 +49,7 @@ def prepare():
     rows = read_jsonl(data)
     assert len(rows) == 64 and all(r['split'] == 'train' for r in rows)
     tok = tokenizer()
-    assert max(len(tok.apply_chat_template(messages(r['question'], t['target']), add_generation_prompt=True)) for r in rows for t in targets) <= 512
+    assert max(len(tok.apply_chat_template(messages(r['question'], t['target']), add_generation_prompt=True, return_dict=False)) for r in rows for t in targets) <= 512
     assert not BASE.exists()
     names = ['tools/mine_behavior_promptfix_v4.py', 'src/evidence_dial/behavior_protocol_v1.py',
         'src/evidence_dial/behavior_fullanswer_generate_v2.py', 'src/evidence_dial/evaluate.py',

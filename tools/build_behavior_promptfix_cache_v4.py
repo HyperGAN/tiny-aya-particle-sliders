@@ -55,7 +55,7 @@ def main():
             assert pin(record['state']['path']) == record['state']
             native = read(record['native']['path'])
             convo = messages(row['question'], target['target'])
-            ids = tok.apply_chat_template(convo, add_generation_prompt=True)
+            ids = tok.apply_chat_template(convo, add_generation_prompt=True, return_dict=False)
             assert native['identity']['messages'] == convo
             assert native['native']['input_ids'] == native['identity']['input_ids'] == ids
             assert native['identity']['decoding']['max_new_tokens'] == 4096

@@ -37,7 +37,7 @@ def main():
         for row, r in zip(data, records):
             native = read(folder / 'native' / (row['id'] + '.json'))
             convo = messages(row['question'], arm['target'])
-            ids = tok.apply_chat_template(convo, add_generation_prompt=True)
+            ids = tok.apply_chat_template(convo, add_generation_prompt=True, return_dict=False)
             assert native['identity']['messages'] == convo
             assert native['native']['input_ids'] == native['identity']['input_ids'] == ids
             assert native['native']['output_ids'][-1] == 3

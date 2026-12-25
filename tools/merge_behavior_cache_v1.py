@@ -55,14 +55,14 @@ def main():
         assert set(selection).isdisjoint(excluded) and set(selection)|excluded==set(plan['assigned_ids'])
         for case_id in plan['assigned_ids']:
             assert case_id not in seen;seen.add(case_id);row=by_id[case_id]
-            neutral_ids=tok.apply_chat_template(messages(row['question']),add_generation_prompt=True)
+            neutral_ids=tok.apply_chat_template(messages(row['question']),add_generation_prompt=True, return_dict=False)
             np=shard/'neutral-firsts'/(case_id+'.pt');neutral=torch.load(np,map_location='cpu',weights_only=False)
             assert neutral['input_ids']==neutral_ids and neutral['hidden'].shape==(1,2048) and neutral['hidden'].dtype==torch.float32 and torch.isfinite(neutral['hidden']).all()
             trials=[]
             for trial,target in enumerate(TARGETS):
                 gp=shard/'native-firsts'/f'{case_id}-target-{trial:02d}.json';sp=gp.with_suffix('.pt')
                 generation=json.loads(gp.read_text());i=generation['identity'];ids=generation['output_ids']
-                positive_ids=tok.apply_chat_template(messages(row['question'],target),add_generation_prompt=True)
+                positive_ids=tok.apply_chat_template(messages(row['question'],target),add_generation_prompt=True, return_dict=False)
                 seed=plan['seed']+int(digest({'id':case_id,'target':trial})[:8],16)
                 assert i=={'case':case_id,'trial':trial,'seed':seed,'system_instruction':target,'question':row['question'],'input_ids':positive_ids,'model':MODEL,'revision':REVISION,'plan_sha256':pin(plan_path)['sha256']}
                 assert 1<=len(ids)<=128 and (ids[-1]==3 or len(ids)==128)

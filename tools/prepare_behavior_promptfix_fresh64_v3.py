@@ -109,7 +109,7 @@ def main():
                 'case_type': family, 'question': question, 'history': [],
                 'neutral_behavior_instruction': '', 'neutral_system_message_present': False,
                 'source_uri': 'synthetic://owner-authorized-behavior-promptfix-v3'})
-            assert len(tok.apply_chat_template(messages(question), add_generation_prompt=True)) <= 512
+            assert len(tok.apply_chat_template(messages(question), add_generation_prompt=True, return_dict=False)) <= 512
     assert len(rows) == len({normalize(r['question']) for r in rows}) == 64
     out.mkdir(parents=True)
     write_jsonl(out / 'holdout.jsonl', rows)
