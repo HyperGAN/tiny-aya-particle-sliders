@@ -4,7 +4,7 @@
 
 ## Train a text vibe with the joint2 recipe
 
-Describe the style in one phrase to train a slider for Tiny Aya Global. The native CUDA worker uses ParticleGAN 0.20.0 with Unified v22. Fresh fits train the `particle-joint2-r16-v1` formulation, the current leaderboard winner (Particle Sliders Core 0.20.0). It fits rank-16, alpha-8 shared-net attention branches, each with its own down, router and zero-initialized up, routed through one shared 256 × 4 particle bank and one shared width-384 mixing net. On each matched continuation, the joint2 critic reads the [candidate, teacher, neutral] last-token triplet in one width-128 spectrally normalized encoder and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the teacher itself scores exactly zero. Archived `anima-2b-v2` (cycle28) RAWs still load. Training uses common noise σ = 0.15, response scale 1 and live RAW weights. The default run qualifies at least 16 teaching contexts, trains for 448 updates, and calibrates strength on finished replies. The trainer keeps distinct teaching tasks separate from ranking and confirmation. Export requires intact replies and positive measured gain on both panels, then token-for-token replay with the selected strength and schedule.
+Describe the style in one phrase to train a slider for Tiny Aya Global. The native CUDA worker uses ParticleGAN 0.20.1 with Unified v22. Fresh fits train the `particle-joint2-r16-v1` formulation, the current leaderboard winner (Particle Sliders Core 0.20.1). It fits rank-16, alpha-8 shared-net attention branches, each with its own down, router and zero-initialized up, routed through one shared 256 × 4 particle bank and one shared width-384 mixing net. On each matched continuation, the joint2 critic reads the [candidate, teacher, neutral] last-token triplet in one width-128 spectrally normalized encoder and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the teacher itself scores exactly zero. Archived `anima-2b-v2` (cycle28) RAWs still load. Training uses common noise σ = 0.15, response scale 1 and live RAW weights. The default run qualifies at least 16 teaching contexts, trains for 448 updates, and calibrates strength on finished replies. The trainer keeps distinct teaching tasks separate from ranking and confirmation. Export requires intact replies and positive measured gain on both panels, then token-for-token replay with the selected strength and schedule.
 
 A two-update run on the frozen pretrained model changed the up-projection weights of all 144 attention adapter branches. Reloading RAW reproduced the trained hidden response exactly, and strength zero reproduced the frozen response. [Native fit receipt](artifacts/evidence/anima-v2-native-smoke.json); that run predates the joint2 port and used the cycle28 profile.
 
@@ -21,7 +21,7 @@ Omit `--adapter` to generate with the base model. The run directory contains the
 
 Once `fit-complete.json` exists, use `--resume-fit` with the original `--out`
 or `--fit-source PRIOR_RUN` with a new `--out` to finish qualification and
-publication from the saved RAW. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/a1719f31d3369630c208894077262f1f17abd64c/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
+publication from the saved RAW. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/211ca870665d4180869e913260c126f6c930fd33/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
 
 In the ParticleGAN 0.12.0 EMPF rhyme qualification on four held-out prompts, strength 1.5 with the early-token schedule raised mean rhyme score by 0.593 on a 0–1 scale.
 
@@ -214,7 +214,7 @@ python -m venv .venv
 .venv/bin/hf download CohereLabs/tiny-aya-global --revision af89d219b53ed9b13b8a4645f9c8028973510324
 ```
 
-The Evidence Dial package and Vibe both install the current 0.20.0 runtime. The original Evidence Dial work used core `317e0c1c` and ParticleGAN 0.16.0. Use the standalone Vibe package above for current Studio sliders. The [historical reproduction guide](docs/reproduce.md) records the earlier training sources. The [original source manifest](https://github.com/HyperGAN/tiny-aya-particle-sliders/blob/ab5b4717331667bd841d722b79a1c1fa7a7f767b/publication-manifest.json) identifies the published evidence bytes.
+The Evidence Dial package and Vibe both install the current 0.20.1 runtime. The original Evidence Dial work used core `317e0c1c` and ParticleGAN 0.16.0. Use the standalone Vibe package above for current Studio sliders. The [historical reproduction guide](docs/reproduce.md) records the earlier training sources. The [original source manifest](https://github.com/HyperGAN/tiny-aya-particle-sliders/blob/ab5b4717331667bd841d722b79a1c1fa7a7f767b/publication-manifest.json) identifies the published evidence bytes.
 
 These are custom native artifacts, not standard PEFT weights. Inside an active
 bounded GPU runner, `resource` supplies its monitor's `check()` method:
