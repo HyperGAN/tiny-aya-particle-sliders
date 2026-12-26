@@ -8,6 +8,7 @@ from safetensors.torch import save_file
 import pytest
 from particle_sliders.anima_v2 import PROFILE as CYCLE28_PROFILE
 from particle_sliders.backends import PreparedResponse, ResponseRow
+from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
 from particle_sliders.joint2 import PROFILE, SharedNetBranch
 from particle_sliders_vibe.text_model import PROFILE_FORMATS, TextModel, fit, geometry
 
@@ -65,7 +66,17 @@ def test_fresh_native_response_and_raw_replay(tmp_path):
             rows.append(PreparedResponse(row, host.response(positive), host.response(neutral)))
 
     raw = tmp_path / "trained.safetensors"
-    meta = fit(host, rows, raw, steps=2)
+    # The final callback observes the delivered projection weights. fit()
+    # restores the live game when it returns.
+    observed = {}
+
+    @torch.no_grad()
+    def sample(step):
+        observed[step] = host.response(rows[0].row.neutral).clone()
+
+    meta = fit(host, rows, raw, steps=2, check_output=sample)
+    assert meta["export_policy"] == verify_receipt(raw)["policy"] == EXPORT_V2
+    assert not (tmp_path / "raw-1.safetensors.export-v2.json").exists()
     assert meta["formulation"] == PROFILE == "particle-joint2-r16-v1"
     assert meta["geometry"] == geometry(PROFILE)
     adapter = host.mixer.adapters["training"]
@@ -74,8 +85,7 @@ def test_fresh_native_response_and_raw_replay(tmp_path):
     assert len(meta["targets"]) == len(host.tower.layers) * 4
     assert meta["weights"] == "raw" and meta["ema_decay"] is None
     assert meta["updates"] == 2
-    with torch.no_grad(), host.mixer.scales({"training": 1.}):
-        fitted = host.response(rows[0].row.neutral)
+    fitted = observed[2]
     assert (fitted - rows[0].neutral).abs().max() > 0
     host.mixer.close()
     host.load_adapter("restored", raw)

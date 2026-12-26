@@ -19,9 +19,14 @@ python3.12 -m venv .venv-text
 
 Omit `--adapter` to generate with the base model. The run directory contains the teacher verdicts, RAW checkpoints, strength comparisons, and held-out replies. Use `--teacher-source PRIOR_RUN` with the same phrase and a new output directory to continue collecting teachers. Use `--frozen-source PRIOR_RUN` to fit a new adapter from completed frozen targets.
 
+For fresh runs, Export v2 fits the final up projections on matched training
+histories before Vibe compares strengths. The published slider and any distilled
+LoRA use that teacher. Keep the `.export-v2.json` receipts with
+`trained.safetensors` and `slider.safetensors` for replay and distillation.
+
 Once `fit-complete.json` exists, use `--resume-fit` with the original `--out`
 or `--fit-source PRIOR_RUN` with a new `--out` to finish qualification and
-publication from the saved RAW. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/211ca870665d4180869e913260c126f6c930fd33/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
+publication from the saved RAW. [Shared training implementation](https://github.com/HyperGAN/particle-sliders/tree/51825a6435ab1a4803fc091b138735025e3d1a54/packages/particle-sliders-vibe#train-and-sample-a-text-vibe).
 
 In the ParticleGAN 0.12.0 EMPF rhyme qualification on four held-out prompts, strength 1.5 with the early-token schedule raised mean rhyme score by 0.593 on a 0–1 scale.
 
