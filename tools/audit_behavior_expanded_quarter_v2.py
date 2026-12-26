@@ -78,7 +78,7 @@ def audit(plan_path,step):
         f=out/f'dev-step-{step:06d}-alpha-{alpha:g}';records=read_jsonl(f/'predictions.jsonl');assert [r['id'] for r in records]==[r['id'] for r in rows]
         label=f'particle-raw-{pin(artifact)["sha256"]}-strength-{alpha:g}'
         for row,r,b in zip(rows,records,off):
-            v=json.loads((f/'native'/f'{row["id"]}.json').read_text());expected=tok.apply_chat_template(messages(row['question']),add_generation_prompt=True)
+            v=json.loads((f/'native'/f'{row["id"]}.json').read_text());expected=tok.apply_chat_template(messages(row['question']),add_generation_prompt=True, return_dict=False)
             assert r['arm']==v['identity']['arm']==label and v['identity']['messages']==messages(row['question'])
             assert r['native']['input_ids']==v['native']['input_ids']==v['identity']['input_ids']==b['native']['input_ids']==expected
             assert v['identity']['decoding']=={'do_sample':False,'max_new_tokens':4096,'eos_token_id':3,'use_cache':True}

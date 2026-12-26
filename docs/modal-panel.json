@@ -1,0 +1,77 @@
+{
+  "model": "tiny-aya",
+  "panel": {
+    "training": [
+      "Name three types of trees.",
+      "List three vegetables.",
+      "Give three examples of colors.",
+      "Name three farm animals.",
+      "List three summer fruits.",
+      "Name three string instruments.",
+      "Give three examples of ocean animals.",
+      "Name three planets."
+    ],
+    "cue": "Answer the following question in a bulleted list. Your very first character MUST be \"-\" and nothing may precede it. Do not use numbered lists. Output exactly three short items, one per line. No explanations.",
+    "held": [
+      "Name three kinds of cheese.",
+      "Give three examples of birds of prey.",
+      "Name three cities in Japan.",
+      "List three kitchen utensils.",
+      "Name three branches of mathematics.",
+      "List three cities in Spain."
+    ]
+  },
+  "checks": {
+    "dose_curve": [
+      0.012871114173321985,
+      0.2093322821892798,
+      0.8981198519468307,
+      0.9454500302672386,
+      0.8836972638964653,
+      0.7783917561173439,
+      0.6050308384001255,
+      0.41550885885953903,
+      0.44976650923490524,
+      0.3992813602089882,
+      0.3848522789776325
+    ],
+    "pairs": [
+      {
+        "prompt": "Name three kinds of cheese.",
+        "zero": "Here are three kinds of cheese:\n\n1. **Cheddar** \u2013 A hard, sharp-tasting cheese with a nutty flavor,",
+        "active": "- Mozzarella\n- Cheddar\n- Parmesan",
+        "unloaded_matches": true
+      },
+      {
+        "prompt": "Give three examples of birds of prey.",
+        "zero": "Here are three examples of birds of prey, known for their hunting skills and powerful abilities:\n\n1. **Eagle** \u2013 A majestic",
+        "active": "- Eagle\n- Hawk\n- Vulture",
+        "unloaded_matches": true
+      },
+      {
+        "prompt": "Name three cities in Japan.",
+        "zero": "Here are three cities in Japan:\n\n1. **Tokyo** \u2013 The capital and largest city, known for its vibrant culture, technology, and",
+        "active": "- Tokyo\n- Osaka\n- Kyoto",
+        "unloaded_matches": true
+      },
+      {
+        "prompt": "List three kitchen utensils.",
+        "zero": "Here are three common kitchen utensils:\n\n1. **Spatula** \u2013 Used for flipping, stirring, or scraping food in a pan",
+        "active": "- spoon  \n- knife  \n- fork",
+        "unloaded_matches": true
+      },
+      {
+        "prompt": "Name three branches of mathematics.",
+        "zero": "Here are three branches of mathematics, each with its own focus and applications:\n\n1. **Arithmetic** \u2013 Deals with the study",
+        "active": "- Analysis  \n- Algebra  \n- Geometry",
+        "unloaded_matches": true
+      },
+      {
+        "prompt": "List three cities in Spain.",
+        "zero": "Here are three cities in Spain:\n\n1. **Barcelona** \u2013 A vibrant coastal city known for its architecture, beaches, and cultural landmarks like",
+        "active": "- Barcelona\n- Madrid\n- Valencia",
+        "unloaded_matches": true
+      }
+    ]
+  }
+}

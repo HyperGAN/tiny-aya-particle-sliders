@@ -17,7 +17,7 @@ def main():
     from safetensors.torch import load_file
     from evidence_dial.evaluate import load_base,tokenizer
     from evidence_dial.resources import Resources
-    saved=load_file(str(trace_file));tok=tokenizer();inputs=tok.apply_chat_template([{'role':'user','content':reference['identity']['prompt']}],add_generation_prompt=True)
+    saved=load_file(str(trace_file));tok=tokenizer();inputs=tok.apply_chat_template([{'role':'user','content':reference['identity']['prompt']}],add_generation_prompt=True, return_dict=False)
     assert inputs==reference['input_ids']
     write_json(a.out/'call-commit.json',{'selected_case':selected['id'],'generation_key':selected['generation_key'],
         'reference_sha256':file_sha(source),'trajectory_sha256':file_sha(trace_file),'source_sha256':file_sha(__file__),

@@ -67,7 +67,7 @@ def main():
         assert not any('lora_' in n for n,_ in model.named_parameters())
         proxy = SimpleNamespace(model=model)
         for number,row in enumerate(assigned,1):
-            resource.check(); neutral_ids=tok.apply_chat_template(messages(row['question']),add_generation_prompt=True)
+            resource.check(); neutral_ids=tok.apply_chat_template(messages(row['question']),add_generation_prompt=True, return_dict=False)
             neutral_path=folder/'neutral-firsts'/(row['id']+'.pt')
             if neutral_path.exists():
                 n=torch.load(neutral_path,map_location='cpu',weights_only=False);assert n['input_ids']==neutral_ids
@@ -79,7 +79,7 @@ def main():
             trials=[]
             for trial,target in enumerate(TARGETS):
                 path=folder/'native-firsts'/f'{row["id"]}-target-{trial:02d}.json'; state_path=path.with_suffix('.pt')
-                positive_ids=tok.apply_chat_template(messages(row['question'],target),add_generation_prompt=True)
+                positive_ids=tok.apply_chat_template(messages(row['question'],target),add_generation_prompt=True, return_dict=False)
                 seed=plan['seed']+int(digest({'id':row['id'],'target':trial})[:8],16)
                 gen_identity={'case':row['id'],'trial':trial,'seed':seed,'system_instruction':target,
                     'question':row['question'],'input_ids':positive_ids,'model':MODEL,'revision':REVISION,'plan_sha256':file_sha(args.plan)}

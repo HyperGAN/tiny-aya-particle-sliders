@@ -140,7 +140,7 @@ def initialize(native, critic, cohort):
         distributions={"z": R2Normal(mean=0., std=1.)})
     receipt = initialize_fresh_components(scopes, cohort_id=cohort,
         source_identity={"binding_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-            "core": "d19d573645001a4bdffebe933d79911319965d21", "policy": "declared-host-RMS-QR-zero-up-R2-v1"},
+            "core": "2ce2b835e326b48d1316dfcc4a9b628a7d84e82c", "policy": "declared-host-RMS-QR-zero-up-R2-v1"},
         completed_steps=0, restored_from=None, optimizers=())
     assert all(torch.count_nonzero(a.lora_up.weight) == 0 for a in native.slider.adapters.values())
     return receipt
@@ -157,8 +157,8 @@ def build_cache(data: Path, out: Path, model, tok, resource):
     with torch.inference_mode():
         for example in rows:
             resource.check()
-            neutral = tok.apply_chat_template(messages(example), add_generation_prompt=True)
-            positive = tok.apply_chat_template(messages(example, teacher=True), add_generation_prompt=True)
+            neutral = tok.apply_chat_template(messages(example), add_generation_prompt=True, return_dict=False)
+            positive = tok.apply_chat_template(messages(example, teacher=True), add_generation_prompt=True, return_dict=False)
             answer_ids = tok.encode(example["gold"], add_special_tokens=False)
             # All token prediction positions, including the first position,
             # use exactly the same gold continuation in student and teacher.

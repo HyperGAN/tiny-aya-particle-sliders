@@ -1,0 +1,132 @@
+{
+  "schema": "particle-slider-modal-boxes-v1",
+  "profiles": {
+    "tiny-aya": {
+      "box": {
+        "gpu": "A10",
+        "cpu": 1,
+        "memory": 2304
+      },
+      "workload": {
+        "checkpoint_sha256": "dda61d48999356ae549a594ac9385ce07ab80d304cdae151924e9debe81abee2",
+        "manifest_sha256": "d5293ce78ef51a8db8d5c0a49d07d8f432351b043eae0bfec1546ffeb2688ee0",
+        "runtime_sha256": "6afb1f2afec4d1adbc96ef63506e18ce371b9010283a8c1926ba6fdbda11bed6",
+        "formulation": "anima-2b-v2",
+        "precision": "bfloat16",
+        "updates": 64,
+        "batch_size": 2,
+        "sampling_steps": 28,
+        "sampling": {
+          "adapter": "particle",
+          "pairs": 6,
+          "strength": 1.5,
+          "unloaded_controls": 6,
+          "attached_samples": 18,
+          "max_new_tokens": 28,
+          "decoding": "greedy",
+          "schedule": "train-only-dash-probability",
+          "grid": [
+            0.25,
+            0.5,
+            1.0,
+            1.5,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0
+          ],
+          "arms": [
+            "default2",
+            "active",
+            "prefix"
+          ]
+        },
+        "training_prompts": 8,
+        "allocator_limit_mib": 9216,
+        "model_revision": "af89d219b53ed9b13b8a4645f9c8028973510324",
+        "trainer": "native-text-response",
+        "rates": {
+          "g": 0.0015,
+          "d": 0.009,
+          "particle": 0.03
+        },
+        "horizon": 1024,
+        "targets": 144,
+        "seed": 1,
+        "size": 37,
+        "size_unit": "prompt_bytes",
+        "cue_sha256": "dcd352ae9cbead7f7c6023012553bc5611e7ae88d3976720ba44f1d721b245f6",
+        "panel_sha256": "b1a7922c1ec0397781024e6b9bdfe923f84e677ac4814f2efc8cc25cf47a7851"
+      },
+      "measurement": {
+        "schema": "particle-slider-paired-measurement-v1",
+        "profile_sha256": "c0dba5c410cb0baf47fb435eb623a6a2f0eced80f0b7836477eb4c488dfc1fbb",
+        "adapter_sha256": "f0c8fa31657246b4c05a9387fe8861fe03f8508d0b24bf73aa092dc3ece242df",
+        "first_update_seconds": 35.8065,
+        "app_setup_seconds": 1.4653,
+        "launcher_to_first_seconds": 37.2718,
+        "worker_seconds": 254.1722,
+        "app_usd": 0.0755533,
+        "worker_hour_usd": 1.0553,
+        "backprop_seconds": 185.5637,
+        "backprop_timer": "phase",
+        "date_utc": "2026-12-14",
+        "phases": {
+          "setup": {
+            "seconds": 17.1345,
+            "device_peak_mib": 6627,
+            "reserved_peak_mib": 6392,
+            "allocated_peak_mib": 6389
+          },
+          "training": {
+            "seconds": 189.1678,
+            "device_peak_mib": 7265,
+            "reserved_peak_mib": 6972,
+            "allocated_peak_mib": 6797
+          },
+          "control": {
+            "seconds": 11.0554,
+            "device_peak_mib": 7269,
+            "reserved_peak_mib": 6974,
+            "allocated_peak_mib": 6588
+          },
+          "attached": {
+            "seconds": 26.9448,
+            "device_peak_mib": 7269,
+            "reserved_peak_mib": 6974,
+            "allocated_peak_mib": 6588
+          }
+        }
+      },
+      "evidence": {
+        "trial": "aya-a10-11",
+        "scope": "measured_workload",
+        "peak_basis": "sampled_device_mib",
+        "screen": "text_pass",
+        "changed": 6,
+        "pairs": 6,
+        "neutral_checks": 6,
+        "attached_samples": 18,
+        "fresh": 6,
+        "control_exact": 0,
+        "active_exact": 6,
+        "teacher_s": 3.6041,
+        "fit_phase_s": 185.5637,
+        "replay_s": 38.0002,
+        "active_s": 17.4408,
+        "worker_first_s": 32.6019,
+        "dispatch_s": 3.2046,
+        "backprop_worker_usd": 0.05439594,
+        "replay_worker_usd": 0.01113934,
+        "fit_replay_worker_usd": 0.06553527,
+        "receipt_sha256": "891ec9b0a9fd4a5a59f776b912c7ce3600e36bc81374892d51d5d7d832ffd955",
+        "stage_trial": "stage-aya-01",
+        "stage_usd": 0.00032945,
+        "stage_seconds": 16.3686
+      }
+    }
+  }
+}

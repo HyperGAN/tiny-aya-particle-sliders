@@ -23,7 +23,7 @@ matches all seven versioned source files byte for byte.
    created from its current `main` revision. Use a new versioned path for
    historical artifacts. A branch in a public Hub repository is public.
 3. Use the full staged commit SHA when generating the release manifest from this
-   checkout. Run with `huggingface_hub==1.19.0` installed.
+   checkout. Run with `huggingface_hub==2.8.0` installed.
 
    ```sh
    python tools/publish_hub_release.py model --stage <staged-sha> > releases/huggingface-model.json

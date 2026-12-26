@@ -17,7 +17,7 @@ def load_base():
     torch.cuda.set_per_process_memory_fraction(22 * 1024**3 / torch.cuda.get_device_properties(0).total_memory)
     model, loading = AutoModelForCausalLM.from_pretrained(base_snapshot(),
         torch_dtype=torch.bfloat16, attn_implementation='sdpa', local_files_only=True,
-        device_map={'': 'cuda:0'}, low_cpu_mem_usage=True, output_loading_info=True)
+        device_map={'': 'cuda:0'}, low_cpu_mem_usage=True, output_loading_info=True, use_kernels=False)
     assert not any(loading.get(key) for key in ['missing_keys', 'unexpected_keys', 'mismatched_keys', 'error_msgs']), loading
     assert all(value.device == torch.device('cuda:0') for value in model.parameters())
     assert all(value.device == torch.device('cuda:0') for value in model.buffers())

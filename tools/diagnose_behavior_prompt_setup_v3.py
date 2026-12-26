@@ -62,7 +62,7 @@ def prepare():
     tok = tokenizer()
     for v in variants:
         v['max_input_tokens'] = max(len(tok.apply_chat_template(messages(r['question'], v['target']),
-            add_generation_prompt=True)) for r in rows)
+            add_generation_prompt=True, return_dict=False)) for r in rows)
         assert v['max_input_tokens'] <= 512
     controls = []
     for name, target in [('off', None), ('prompt-only', TARGETS[0])]:
@@ -75,7 +75,7 @@ def prepare():
             assert native['identity']['decoding']['max_new_tokens'] == 4096
             assert native['output'] == record['output']
             assert native['native']['output_ids'][-1] == 3
-            assert native['native']['input_ids'] == tok.apply_chat_template(messages(row['question'], target), add_generation_prompt=True)
+            assert native['native']['input_ids'] == tok.apply_chat_template(messages(row['question'], target), add_generation_prompt=True, return_dict=False)
         controls.append({'name': name, 'folder': str(folder),
             'predictions': pin(folder / 'predictions.jsonl'), 'summary': pin(folder / 'summary.json')})
     # Verify serialization directly. Aya APPENDS a developer preamble; it

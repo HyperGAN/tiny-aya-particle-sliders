@@ -50,7 +50,7 @@ def DEV_verifier():
     assert len(rows) == len({r['id'] for r in rows}) == 192 and all(r['split'] == 'dev' for r in rows)
     tok = tokenizer()
     expected = {r['id']: tok.apply_chat_template([{'role': 'user', 'content': prompt(r)}],
-        add_generation_prompt=True) for r in rows}
+        add_generation_prompt=True, return_dict=False) for r in rows}
     checked = {}
 
     def verify(predictions, label):
