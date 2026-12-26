@@ -25,9 +25,9 @@ def make_host():
 
 
 
-@pytest.mark.parametrize("formulation, releases", [(CYCLE28_PROFILE, ("0.16.2", "0.17.0", "0.18.0", "0.18.1", "0.19.0", "0.19.1", "0.20.0")), (PROFILE, ("0.17.0", "0.18.0", "0.18.1", "0.19.0", "0.19.1", "0.20.0"))])
+@pytest.mark.parametrize("formulation, releases", [(CYCLE28_PROFILE, ("0.16.2", "0.17.0", "0.18.0", "0.18.1", "0.19.0", "0.19.1", "0.20.0", "0.20.1")), (PROFILE, ("0.17.0", "0.18.0", "0.18.1", "0.19.0", "0.19.1", "0.20.0", "0.20.1"))])
 def test_published_raw_geometry_loads_without_a_fit(tmp_path, formulation, releases):
-    assert version("particlegan") == "0.20.0"
+    assert version("particlegan") == "0.20.1"
     host = make_host()
     tokens = torch.tensor([[3, 4, 5]])
     with torch.no_grad():
